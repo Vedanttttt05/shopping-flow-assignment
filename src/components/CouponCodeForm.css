@@ -1,0 +1,25 @@
+.code-form {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 480px;
+  padding: var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+/* Input and button side by side */
+.code-form__row {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.code-form__input {
+  flex: 1;
+  min-width: 0; /* lets the input shrink on a 360px screen instead of pushing the button out */
+  text-transform: uppercase; /* codes are upper case; the store upper-cases them anyway */
+}
+
+.code-form .btn {
+  min-height: 48px; /* the same height as the input */
+}

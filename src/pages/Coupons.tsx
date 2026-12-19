@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CouponCard } from '../components/CouponCard'
+import { CouponCodeForm } from '../components/CouponCodeForm'
 import { EmptyBag } from '../components/EmptyBag'
 import { ChevronLeftIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { coupons } from '../data'
 import { findBestCoupon, splitCoupons } from '../lib/coupons'
 import { formatINR } from '../lib/format'
-import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck } from '../store/bagStore'
+import { selectItemCount, selectTotals, useBagStore, useBagTotals, useCouponRecheck } from '../store/bagStore'
 import './Coupons.css'
 
 export function Coupons() {
@@ -31,14 +32,21 @@ export function Coupons() {
   const { available, unavailable } = splitCoupons(coupons, subtotal, now)
   const best = findBestCoupon(available)
 
-  function apply(code: string, discount: number) {
+  // Used by both the cards and the typed code. If the coupon is applied, goes back
+  // to the bag, which shows a toast; otherwise returns the store's reason.
+  function apply(code: string): string | null {
     const error = applyCoupon(code)
-    if (error) {
-      setToast(error) // rare: e.g. the coupon expired while this page was open
-      return
-    }
-    // Back to the bag, which shows this message as a toast
-    navigate('/bag', { state: { toast: `${code} applied: you save ${formatINR(discount)}` } })
+    if (error) return error
+    // Read after applying: a typed code may have been in lower case
+    const state = useBagStore.getState()
+    const { couponDiscount } = selectTotals(state)
+    navigate('/bag', { state: { toast: `${state.appliedCouponCode} applied: you save ${formatINR(couponDiscount)}` } })
+    return null
+  }
+
+  function applyFromCard(code: string) {
+    const error = apply(code)
+    if (error) setToast(error) // rare: e.g. the coupon expired while this page was open
   }
 
   function remove() {
@@ -56,6 +64,10 @@ export function Coupons() {
       <h1 className="coupons__title">Coupons</h1>
       <p className="coupons__lede">For your bag of {formatINR(subtotal)}. One coupon per order.</p>
 
+      <div className="coupons__entry">
+        <CouponCodeForm onApply={apply} />
+      </div>
+
       <section className="coupons__section" aria-labelledby="available-title">
         <h2 id="available-title" className="coupons__heading">
           Available <span className="coupons__count">{available.length}</span>
@@ -71,7 +83,7 @@ export function Coupons() {
                 discount={discount}
                 applied={coupon.code === appliedCode}
                 best={coupon.code === best?.code}
-                onApply={() => apply(coupon.code, discount)}
+                onApply={() => applyFromCard(coupon.code)}
                 onRemove={remove}
               />
             ))}

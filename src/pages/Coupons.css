@@ -7,6 +7,10 @@
   color: var(--color-muted);
 }
 
+.coupons__entry {
+  margin-top: var(--space-24);
+}
+
 .coupons__section {
   margin-top: var(--space-32);
 }

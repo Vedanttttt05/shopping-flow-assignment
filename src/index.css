@@ -283,6 +283,60 @@ main {
   cursor: pointer;
 }
 
+/* =========================================================
+   Form fields: a label, an input, and an error underneath
+   ========================================================= */
+.field {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font-size: var(--text-md); /* 16px or more stops iOS zooming in on focus */
+  transition: border-color var(--duration-fast) var(--ease);
+}
+
+.input::placeholder {
+  color: var(--color-muted);
+}
+
+@media (hover: hover) {
+  .input:hover:not(:disabled) {
+    border-color: var(--color-muted);
+  }
+}
+
+/* Set by the page when the value is wrong; the message below says why */
+.input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.input:disabled {
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+
+.field__error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.field__error:empty {
+  display: none; /* takes no space until there's a message */
+}
+
 /* "Back to bag" at the top of a page */
 .back-link {
   display: inline-flex;
