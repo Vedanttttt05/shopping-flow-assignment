@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  describePayment,
   EMPTY_PAYMENT,
   getPaymentProblem,
   isCodAvailable,
+  mockPay,
   upiIdError,
   validateCard,
   type CardDetails,
@@ -125,5 +127,43 @@ describe('validateCard', () => {
     expect(validateCard({ ...goodCard, cvv: '12' }, now).cvv).toBe('Enter the 3-digit CVV')
     expect(validateCard({ ...goodCard, name: 'A' }, now).name).toBe('Enter the full name')
     expect(validateCard({ ...goodCard, name: 'Aarav 2' }, now).name).toBe('Use letters only')
+  })
+})
+
+describe('describePayment', () => {
+  it('names the UPI app or ID', () => {
+    expect(describePayment({ ...upi, upiChoice: 'Google Pay' })).toBe('UPI (Google Pay)')
+    expect(describePayment({ ...upi, upiChoice: 'id', upiId: 'aarav@okaxis' })).toBe('UPI (aarav@okaxis)')
+  })
+
+  it('keeps only the network and last 4 digits of a card', () => {
+    const card: PaymentDetails = { ...EMPTY_PAYMENT, method: 'card', card: goodCard }
+    expect(describePayment(card)).toBe('Visa •••• 1111')
+    expect(describePayment(card)).not.toContain('4111 1111')
+  })
+
+  it('names the bank, or cash on delivery', () => {
+    expect(describePayment({ ...EMPTY_PAYMENT, method: 'netbanking', bank: 'Axis Bank' })).toBe(
+      'Net banking (Axis Bank)',
+    )
+    expect(describePayment({ ...EMPTY_PAYMENT, method: 'cod' })).toBe('Cash on delivery')
+  })
+})
+
+describe('mockPay', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('answers after about 2 seconds, not before', async () => {
+    vi.useFakeTimers() // lets the test move the clock instead of really waiting
+    let result: unknown = null
+    mockPay().then((answer) => (result = answer))
+
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(result).toBeNull() // still processing
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(result).toEqual({ ok: true })
   })
 })

@@ -1,7 +1,8 @@
 .checkout {
   --summary-bar-height: 72px;
-  /* Phones: room at the end so the summary bar never hides the last of the form */
-  padding-bottom: var(--summary-bar-height);
+  /* Phones: room at the end so the summary bar (and its status line) never
+     hides the last of the form */
+  padding-bottom: calc(var(--summary-bar-height) + var(--space-32));
 }
 
 .checkout__main {

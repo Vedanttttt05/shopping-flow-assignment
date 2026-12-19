@@ -100,3 +100,32 @@ export function getPaymentProblem(details: PaymentDetails, payable: number, now:
       return isCodAvailable(payable) ? null : COD_UNAVAILABLE_REASON
   }
 }
+
+// How the payment is shown on the receipt. For a card only the network and the
+// last 4 digits are kept, e.g. "Visa •••• 1111": the full number never leaves the page.
+export function describePayment(details: PaymentDetails): string {
+  switch (details.method) {
+    case 'upi':
+      return details.upiChoice === 'id' ? `UPI (${details.upiId})` : `UPI (${details.upiChoice})`
+    case 'card': {
+      const digits = details.card.number.replace(/ /g, '')
+      return `${detectCardType(digits)} •••• ${digits.slice(-4)}`
+    }
+    case 'netbanking':
+      return `Net banking (${details.bank})`
+    case 'cod':
+      return 'Cash on delivery'
+    case null:
+      return ''
+  }
+}
+
+export type PayResult = { ok: true } | { ok: false; error: string }
+
+// A pretend payment gateway: waits about 2 seconds, then answers.
+// Nothing is sent anywhere.
+export function mockPay(delayMs = 2000): Promise<PayResult> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve({ ok: true }), delayMs)
+  })
+}

@@ -28,9 +28,10 @@
 
 .summary__bar {
   display: flex;
+  flex-wrap: wrap; /* lets a full-width status line sit on its own row */
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-12);
+  gap: var(--space-4) var(--space-12);
   min-height: var(--summary-bar-height);
   padding: var(--space-12) var(--gutter);
   border-top: var(--border);
@@ -170,6 +171,8 @@
 
   .summary__bar {
     display: grid;
+    justify-content: normal; /* undo the phone's space-between, so the column fills the width */
+    gap: var(--space-8);
     min-height: 0;
     padding: 0;
     border: 0;

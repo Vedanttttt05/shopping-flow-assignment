@@ -1,0 +1,45 @@
+.pay-button {
+  flex-shrink: 0;
+}
+
+.pay-button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* Phones: the status runs along the top of the summary bar, full width */
+.pay-status {
+  flex-basis: 100%;
+  order: -1; /* before the amount and the button */
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 900px) {
+  /* Wide screens: the full width of the summary column */
+  .pay-button {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  /* and the status under it, centred */
+  .pay-status {
+    order: 0;
+    text-align: center;
+  }
+}
+
+/* A small ring turning while the payment processes */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent; /* the gap that shows it turning */
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
