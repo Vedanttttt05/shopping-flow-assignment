@@ -355,6 +355,68 @@ main {
   pointer-events: none; /* taps go through to the input */
 }
 
+/* =========================================================
+   Option pills: a radio button drawn as a pill, e.g. a size
+   in the picker or a UPI app at checkout. Markup:
+   <label class="option"><input type="radio" class="option__input"><span class="option__label">UK 8</span></label>
+   ========================================================= */
+.option {
+  position: relative;
+}
+
+/* The radio stays in the page (so it can be focused and clicked) but is invisible,
+   stretched over the pill so a tap anywhere on the pill selects it */
+.option__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option__input:disabled {
+  cursor: not-allowed;
+}
+
+.option__label {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding-inline: var(--space-12);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-weight: 600;
+  text-align: center;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.option__input:checked + .option__label {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.option__input:focus-visible + .option__label {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.option__input:disabled + .option__label {
+  background: var(--color-bg);
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+@media (hover: hover) {
+  .option__input:enabled:not(:checked):hover + .option__label {
+    border-color: var(--color-text);
+  }
+}
+
 /* "Back to bag" at the top of a page */
 .back-link {
   display: inline-flex;
