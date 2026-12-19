@@ -3,8 +3,10 @@ import { Link, Navigate } from 'react-router-dom'
 import { AddressSection } from '../components/AddressSection'
 import { ChevronLeftIcon } from '../components/icons'
 import { OrderSummary } from '../components/OrderSummary'
+import { PaymentSection } from '../components/PaymentSection'
 import { savedAddress } from '../data/address'
 import type { Address } from '../data/types'
+import { EMPTY_PAYMENT, type PaymentDetails } from '../lib/payment'
 import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck, withProducts } from '../store/bagStore'
 import './Checkout.css'
 
@@ -18,6 +20,8 @@ export function Checkout() {
   const [addresses, setAddresses] = useState<Address[]>([savedAddress])
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [editingAddress, setEditingAddress] = useState(false)
+  // Payment details stay in this page's state only: never saved, so card details can't leak
+  const [payment, setPayment] = useState<PaymentDetails>(EMPTY_PAYMENT)
 
   // Nothing to check out: back to the bag, which explains it's empty
   if (items.length === 0) {
@@ -45,6 +49,13 @@ export function Checkout() {
           onEditingChange={setEditingAddress}
           onSelect={setSelectedIndex}
           onAdd={addAddress}
+        />
+
+        <PaymentSection
+          details={payment}
+          // "previous =>" so quick changes in a row each build on the latest details
+          onChange={(changes) => setPayment((previous) => ({ ...previous, ...changes }))}
+          payable={totals.payable}
         />
       </div>
 
