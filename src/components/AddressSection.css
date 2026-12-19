@@ -1,0 +1,77 @@
+.address-card {
+  display: grid;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.address-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+/* "Home" or "Other" in a small outlined pill */
+.address-card__label {
+  padding: 0 var(--space-8);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.address-card__phone {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Choosing between addresses ---------- */
+.address-choice {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Each address is one big tap target: radio on the left, card beside it */
+.address-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease);
+}
+
+.address-option:has(:checked) {
+  border-color: var(--color-text);
+}
+
+.address-option__radio {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--color-text); /* a black dot instead of the browser blue */
+}
+
+/* ---------- New address form ---------- */
+.address-form {
+  display: grid;
+  gap: var(--space-16);
+}
+
+/* Phone and pincode side by side; both are short */
+.address-form__pair {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--space-12);
+  align-items: start;
+}

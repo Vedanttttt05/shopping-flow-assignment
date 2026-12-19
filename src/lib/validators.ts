@@ -72,6 +72,17 @@ export function isValidCvv(cvv: string): boolean {
   return /^\d{3}$/.test(cvv)
 }
 
+// An Indian mobile number: 10 digits starting with 6, 7, 8 or 9.
+// Spaces are ignored, so "98765 43210" is fine.
+export function isValidPhone(phone: string): boolean {
+  return /^[6-9]\d{9}$/.test(phone.replace(/ /g, ''))
+}
+
+// An Indian pincode: 6 digits, and the first is never 0
+export function isValidPincode(pincode: string): boolean {
+  return /^[1-9]\d{5}$/.test(pincode.trim())
+}
+
 // Name on the card: starts with a letter, at least 2 characters,
 // and only letters, spaces, dots, apostrophes and hyphens ("R. K. D'Souza-Rao")
 export function isValidName(name: string): boolean {

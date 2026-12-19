@@ -1,0 +1,55 @@
+.checkout__main {
+  display: grid;
+  gap: var(--space-16);
+  align-content: start;
+}
+
+.checkout__title {
+  font-size: var(--text-2xl);
+}
+
+/* ---------- One step of the checkout, e.g. the address ---------- */
+.checkout-section {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .checkout-section {
+    padding: var(--space-24);
+  }
+}
+
+.checkout-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: 44px; /* the same height with or without the Change button */
+}
+
+.checkout-section__title {
+  font-size: var(--text-lg);
+}
+
+/* Buttons at the end of a section; they stack on narrow phones */
+.checkout-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.checkout-section__actions .btn {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 600px) {
+  .checkout-section__actions .btn {
+    flex: 0 0 auto;
+  }
+}

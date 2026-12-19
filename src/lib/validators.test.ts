@@ -6,6 +6,8 @@ import {
   isValidCvv,
   isValidExpiry,
   isValidName,
+  isValidPhone,
+  isValidPincode,
   isValidUpi,
 } from './validators'
 
@@ -155,6 +157,34 @@ describe('isValidName', () => {
   it('rejects empty, too short or non-letter names', () => {
     for (const name of ['', '   ', 'A', 'J0hn', '..', '-Aarav']) {
       expect(isValidName(name), name).toBe(false)
+    }
+  })
+})
+
+describe('isValidPhone', () => {
+  it('accepts 10-digit mobile numbers, with or without a space', () => {
+    for (const phone of ['9876543210', '6000000000', '98765 43210']) {
+      expect(isValidPhone(phone), phone).toBe(true)
+    }
+  })
+
+  it('rejects wrong lengths, letters and numbers not starting 6 to 9', () => {
+    for (const phone of ['', '987654321', '98765432100', '5876543210', '0987654321', '98765abcde']) {
+      expect(isValidPhone(phone), phone).toBe(false)
+    }
+  })
+})
+
+describe('isValidPincode', () => {
+  it('accepts 6 digits not starting with 0', () => {
+    for (const pincode of ['411045', '110001', ' 560034 ']) {
+      expect(isValidPincode(pincode), pincode).toBe(true)
+    }
+  })
+
+  it('rejects wrong lengths, a leading 0 and letters', () => {
+    for (const pincode of ['', '41104', '4110450', '011045', '41104a']) {
+      expect(isValidPincode(pincode), pincode).toBe(false)
     }
   })
 })
