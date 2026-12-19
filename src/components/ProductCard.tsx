@@ -41,12 +41,14 @@ export function ProductCard({ product, onAdd }: Props) {
         </p>
       </div>
 
-      <button type="button" className="btn btn--dark card__add" onClick={() => onAdd(product)}>
+      <button
+        type="button"
+        className="btn btn--dark card__add"
+        // Every card has this button, so screen readers hear which product it adds
+        aria-label={`Add ${product.brand} ${product.name} to bag`}
+        onClick={() => onAdd(product)}
+      >
         Add to bag
-        {/* Screen readers hear which product, since every card has this button */}
-        <span className="visually-hidden">
-          : {product.brand} {product.name}
-        </span>
       </button>
     </article>
   )
