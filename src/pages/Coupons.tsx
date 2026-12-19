@@ -5,7 +5,7 @@ import { EmptyBag } from '../components/EmptyBag'
 import { ChevronLeftIcon } from '../components/icons'
 import { Toast } from '../components/Toast'
 import { coupons } from '../data'
-import { splitCoupons } from '../lib/coupons'
+import { findBestCoupon, splitCoupons } from '../lib/coupons'
 import { formatINR } from '../lib/format'
 import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck } from '../store/bagStore'
 import './Coupons.css'
@@ -29,6 +29,7 @@ export function Coupons() {
   }
 
   const { available, unavailable } = splitCoupons(coupons, subtotal, now)
+  const best = findBestCoupon(available)
 
   function apply(code: string, discount: number) {
     const error = applyCoupon(code)
@@ -69,6 +70,7 @@ export function Coupons() {
                 coupon={coupon}
                 discount={discount}
                 applied={coupon.code === appliedCode}
+                best={coupon.code === best?.code}
                 onApply={() => apply(coupon.code, discount)}
                 onRemove={remove}
               />

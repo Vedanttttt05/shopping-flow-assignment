@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Coupon } from '../data/types'
-import { checkCoupon, findCouponByCode, splitCoupons } from './coupons'
+import { checkCoupon, findBestCoupon, findCouponByCode, splitCoupons } from './coupons'
 import { getTotals } from './pricing'
 
 // A fixed "today" so the tests give the same result on any date
@@ -101,13 +101,20 @@ describe('splitCoupons', () => {
     expiry: '2027-06-30T23:59:59+05:30',
   }
 
-  it('lists usable coupons with what each takes off this bag', () => {
+  it('lists usable coupons with what each takes off this bag, biggest saving first', () => {
     const { available, unavailable } = splitCoupons([save200, drop15], 2500, now)
     expect(available).toEqual([
-      { coupon: save200, discount: 200 },
       { coupon: drop15, discount: 300 }, // 15% of 2,500 is 375, capped at 300
+      { coupon: save200, discount: 200 },
     ])
     expect(unavailable).toEqual([])
+  })
+
+  it('keeps the original order when two coupons save the same', () => {
+    // At 2,000, DROP15 gives 15% = 300 and a flat 300 coupon also gives 300
+    const flat300: Coupon = { ...save200, code: 'FLAT300', value: 300 }
+    const { available } = splitCoupons([flat300, drop15], 2000, now)
+    expect(available.map((choice) => choice.coupon.code)).toEqual(['FLAT300', 'DROP15'])
   })
 
   it('gives the reason for each coupon that cannot be used', () => {
@@ -122,5 +129,15 @@ describe('splitCoupons', () => {
   it('puts every coupon in exactly one list', () => {
     const { available, unavailable } = splitCoupons([save200, drop15, endedOn12Dec], 2000, now)
     expect(available.length + unavailable.length).toBe(3)
+  })
+
+  it('picks the coupon that saves the most as the best offer', () => {
+    // At 1,800, SAVE200 is locked; at 5,000, SAVE200 (200) loses to DROP15 (capped at 300)
+    expect(findBestCoupon(splitCoupons([save200, drop15], 1800, now).available)?.code).toBe('DROP15')
+    expect(findBestCoupon(splitCoupons([save200, drop15], 5000, now).available)?.code).toBe('DROP15')
+  })
+
+  it('has no best offer when nothing can be used', () => {
+    expect(findBestCoupon(splitCoupons([save200, endedOn12Dec], 500, now).available)).toBeNull()
   })
 })

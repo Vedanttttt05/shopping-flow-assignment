@@ -7,17 +7,22 @@ type Props = {
   discount?: number // what it takes off this bag; set for usable coupons
   reason?: string // why it can't be used; set only for unusable coupons
   applied?: boolean
+  best?: boolean // saves the most on this bag
   onApply?: () => void
   onRemove?: () => void
 }
 
-export function CouponCard({ coupon, discount = 0, reason, applied = false, onApply, onRemove }: Props) {
+export function CouponCard({ coupon, discount = 0, reason, applied = false, best = false, onApply, onRemove }: Props) {
   const available = reason === undefined
+  let className = 'coupon-card'
+  if (!available) className += ' coupon-card--off'
+  if (best) className += ' coupon-card--best'
 
   return (
-    <li className={available ? 'coupon-card' : 'coupon-card coupon-card--off'}>
+    <li className={className}>
       <div className="coupon-card__head">
         <span className="coupon-card__code">{coupon.code}</span>
+        {best && <span className="coupon-card__tag coupon-card__tag--best">Best offer</span>}
         {applied && <span className="coupon-card__tag">Applied</span>}
       </div>
 

@@ -45,7 +45,8 @@ export type AvailableCoupon = { coupon: Coupon; discount: number } // what it wo
 export type UnavailableCoupon = { coupon: Coupon; reason: string } // e.g. "Add ₹240 more to unlock"
 
 // Sorts every coupon into the two lists on the coupons screen, for a bag with this subtotal.
-// Both lists keep the order of the coupons passed in.
+// Usable coupons come biggest saving first, so the first one is the best offer;
+// equal savings, and the unusable list, keep the order of the coupons passed in.
 export function splitCoupons(
   list: Coupon[],
   subtotal: number,
@@ -61,5 +62,12 @@ export function splitCoupons(
       unavailable.push({ coupon, reason: check.reason })
     }
   }
+  // sort() keeps equal items in their original order, so ties stay in data order
+  available.sort((a, b) => b.discount - a.discount)
   return { available, unavailable }
+}
+
+// The coupon that saves the most on this bag, or null if none can be used
+export function findBestCoupon(available: AvailableCoupon[]): Coupon | null {
+  return available[0]?.coupon ?? null // splitCoupons puts the biggest saving first
 }

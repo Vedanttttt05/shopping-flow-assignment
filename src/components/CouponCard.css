@@ -35,6 +35,18 @@
   font-weight: 600;
 }
 
+.coupon-card__tag--best {
+  background: var(--color-accent);
+  color: var(--color-text); /* black on orange, like the buttons */
+}
+
+/* The best offer gets a 2px orange edge. The inset shadow adds the second
+   pixel inside the border, so the card doesn't grow and shift its neighbours. */
+.coupon-card--best {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
 .coupon-card__title {
   font-size: var(--text-lg);
 }
