@@ -57,6 +57,7 @@
 
   /* Layout */
   --container-max: 1200px;
+  --gutter: var(--space-16); /* side padding of the page; 32px from 768px up */
   --header-height: 64px;
   --footer-height: 40px; /* later sticky action bars sit this far from the bottom */
 }
@@ -169,12 +170,12 @@ main {
   width: 100%;
   max-width: var(--container-max);
   margin-inline: auto;
-  padding-inline: var(--space-16);
+  padding-inline: var(--gutter);
 }
 
 @media (min-width: 768px) {
-  .container {
-    padding-inline: var(--space-32);
+  :root {
+    --gutter: var(--space-32);
   }
 }
 
