@@ -206,6 +206,30 @@ describe('auto-removing a coupon the bag no longer qualifies for', () => {
     expect(bag().couponMessage).toBe('SAVE200 was removed: expired on 30 Jun')
   })
 
+  it('recheckCoupon removes a coupon that expired while the bag sat untouched', () => {
+    bagWithSave200()
+    vi.setSystemTime(new Date('2027-07-01T10:00:00+05:30'))
+    bag().recheckCoupon()
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBe('SAVE200 was removed: expired on 30 Jun')
+  })
+
+  it('recheckCoupon keeps a coupon that still works', () => {
+    bagWithSave200()
+    bag().recheckCoupon()
+    expect(bag().appliedCouponCode).toBe('SAVE200')
+    expect(bag().couponMessage).toBeNull()
+  })
+
+  it('removes an expired coupon from a saved bag when it loads', async () => {
+    const savedBag = { items: [{ productId: CANVAS_HI, variant: 'UK 8', qty: 3 }], appliedCouponCode: 'FESTIVE25' }
+    localStorage.setItem('soledrop-bag', JSON.stringify({ state: savedBag, version: 0 }))
+    await useBagStore.persist.rehydrate()
+    expect(bag().items).toEqual(savedBag.items)
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBe('FESTIVE25 was removed: expired on 12 Dec')
+  })
+
   it('clears the message when dismissed or when a coupon is applied', () => {
     bagWithSave200()
     bag().setQty(CANVAS_HI, 'UK 8', 1)

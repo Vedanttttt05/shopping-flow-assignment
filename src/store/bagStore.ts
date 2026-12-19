@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
@@ -29,6 +30,7 @@ export type BagState = {
   changeVariant: (productId: string, fromVariant: string, toVariant: string) => void
   applyCoupon: (code: string) => string | null // returns an error message, or null on success
   removeCoupon: () => void
+  recheckCoupon: () => void
   clearCouponMessage: () => void
   clear: () => void
 }
@@ -68,6 +70,24 @@ function toPricedItems(items: BagItem[]): PricedItem[] {
   return priced
 }
 
+// Checks the applied coupon against a bag and returns the state change needed:
+// nothing if the coupon still works, otherwise no coupon and a message saying why.
+function couponChangesFor(items: BagItem[], appliedCouponCode: string | null): Partial<BagState> {
+  if (appliedCouponCode === null) return {}
+  const coupon = findCoupon(appliedCouponCode)
+  if (!coupon) return { appliedCouponCode: null } // the code is no longer in coupons.json
+
+  const { subtotal } = getTotals(toPricedItems(items), null)
+  const check = checkCoupon(coupon, subtotal, new Date())
+  if (check.valid) return {}
+  return {
+    appliedCouponCode: null,
+    // An emptied bag drops the coupon quietly: there's nothing left to warn about.
+    // Otherwise: "SAVE200 was removed: add ₹500 more to unlock"
+    couponMessage: items.length === 0 ? null : `${coupon.code} was removed: ${lowerFirst(check.reason)}`,
+  }
+}
+
 export const useBagStore = create<BagState>()(
   // persist saves the state to localStorage and loads it back on page load,
   // which is what makes the bag survive a refresh
@@ -75,25 +95,9 @@ export const useBagStore = create<BagState>()(
     (set, get) => {
       // Every action that changes the items goes through here,
       // so rules about the whole bag live in one place.
-      // Rule: if the new bag no longer qualifies for the applied coupon,
-      // remove the coupon and leave a message saying why.
+      // Rule: if the new bag no longer qualifies for the applied coupon, remove it.
       function setItems(items: BagItem[]) {
-        const coupon = findCoupon(get().appliedCouponCode)
-        if (coupon) {
-          const { subtotal } = getTotals(toPricedItems(items), null)
-          const check = checkCoupon(coupon, subtotal, new Date())
-          if (!check.valid) {
-            set({
-              items,
-              appliedCouponCode: null,
-              // An emptied bag drops the coupon quietly: there's nothing left to warn about.
-              // Otherwise: "SAVE200 was removed: add ₹500 more to unlock"
-              couponMessage: items.length === 0 ? null : `${coupon.code} was removed: ${lowerFirst(check.reason)}`,
-            })
-            return
-          }
-        }
-        set({ items })
+        set({ items, ...couponChangesFor(items, get().appliedCouponCode) })
       }
 
       return {
@@ -156,6 +160,13 @@ export const useBagStore = create<BagState>()(
 
         removeCoupon: () => set({ appliedCouponCode: null, couponMessage: null }),
 
+        // A coupon can expire while the bag sits untouched, so this runs when the
+        // bag and checkout screens open, and after a saved bag is loaded
+        recheckCoupon: () => {
+          const { items, appliedCouponCode } = get()
+          set(couponChangesFor(items, appliedCouponCode))
+        },
+
         // For the UI to dismiss the message once shown
         clearCouponMessage: () => set({ couponMessage: null }),
 
@@ -169,6 +180,8 @@ export const useBagStore = create<BagState>()(
       storage: createJSONStorage(() => localStorage),
       // Save only the data; actions are recreated by the code on every load
       partialize: (state) => ({ items: state.items, appliedCouponCode: state.appliedCouponCode }),
+      // Runs after a saved bag is loaded: its coupon may have expired since
+      onRehydrateStorage: () => (state) => state?.recheckCoupon(),
     },
   ),
 )
@@ -189,4 +202,12 @@ export function selectTotals(state: BagState): Totals {
 // useShallow re-renders only when one of the numbers inside actually changes.
 export function useBagTotals(): Totals {
   return useBagStore(useShallow(selectTotals))
+}
+
+// For screens that show the coupon (bag, checkout): re-checks it once when the screen opens
+export function useCouponRecheck(): void {
+  const recheckCoupon = useBagStore((state) => state.recheckCoupon)
+  useEffect(() => {
+    recheckCoupon()
+  }, [recheckCoupon])
 }
