@@ -22,13 +22,15 @@ type Props = {
   onChange: (changes: Partial<PaymentDetails>) => void // the page merges these into its state
   payable: number
   disabled?: boolean // while a payment is processing
+  error?: string | null // why the last payment failed
+  onRetry?: () => void
 }
 
 type MethodOption = { value: PaymentMethod; name: string; note: string; unavailable?: boolean }
 
 // One radio per method (arrow keys move between them). The chosen method's
 // fields open right under it, so Tab goes from the radio straight into them.
-export function PaymentSection({ details, onChange, payable, disabled = false }: Props) {
+export function PaymentSection({ details, onChange, payable, disabled = false, error = null, onRetry }: Props) {
   const codAvailable = isCodAvailable(payable)
   const methods: MethodOption[] = [
     { value: 'upi', name: 'UPI', note: 'Google Pay, PhonePe, Paytm or any UPI ID' },
@@ -49,6 +51,20 @@ export function PaymentSection({ details, onChange, payable, disabled = false }:
         <h2 id="payment-title" className="checkout-section__title">
           Payment method
         </h2>
+      </div>
+
+      {/* Always in the page, so screen readers announce the error as it appears */}
+      <div role="alert">
+        {error && (
+          <div className="pay-error">
+            <p className="pay-error__title">Payment failed</p>
+            <p className="pay-error__text">{error}</p>
+            {/* Focus moves here when the error appears, next to the methods that fix it */}
+            <button type="button" className="btn btn--dark" onClick={onRetry} autoFocus>
+              Retry
+            </button>
+          </div>
+        )}
       </div>
 
       {/* disabled on a fieldset disables every input inside it */}

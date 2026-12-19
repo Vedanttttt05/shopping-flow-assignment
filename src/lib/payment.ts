@@ -122,10 +122,18 @@ export function describePayment(details: PaymentDetails): string {
 
 export type PayResult = { ok: true } | { ok: false; error: string }
 
+// A test UPI ID: paying with it always fails, to show what a failed payment looks like
+export const FAILING_UPI_ID = 'fail@upi'
+
 // A pretend payment gateway: waits about 2 seconds, then answers.
 // Nothing is sent anywhere.
-export function mockPay(delayMs = 2000): Promise<PayResult> {
+export function mockPay(details: PaymentDetails, delayMs = 2000): Promise<PayResult> {
+  const fails = details.method === 'upi' && details.upiChoice === 'id' && details.upiId.toLowerCase() === FAILING_UPI_ID
+  const result: PayResult = fails
+    ? { ok: false, error: 'Your bank declined the UPI request. Retry, or choose another way to pay.' }
+    : { ok: true }
+
   return new Promise((resolve) => {
-    setTimeout(() => resolve({ ok: true }), delayMs)
+    setTimeout(() => resolve(result), delayMs)
   })
 }

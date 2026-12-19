@@ -21,6 +21,7 @@ export function PayButton({ amount, cashOnDelivery, problem, processing, onPay }
   return (
     <>
       <button
+        id="pay-button"
         type="button"
         className="btn btn--accent pay-button"
         // Not ready: truly disabled. Processing: aria-disabled instead, which says

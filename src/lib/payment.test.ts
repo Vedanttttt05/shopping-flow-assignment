@@ -158,12 +158,29 @@ describe('mockPay', () => {
   it('answers after about 2 seconds, not before', async () => {
     vi.useFakeTimers() // lets the test move the clock instead of really waiting
     let result: unknown = null
-    mockPay().then((answer) => (result = answer))
+    mockPay({ ...upi, upiChoice: 'Paytm' }).then((answer) => (result = answer))
 
     await vi.advanceTimersByTimeAsync(1999)
     expect(result).toBeNull() // still processing
 
     await vi.advanceTimersByTimeAsync(1)
     expect(result).toEqual({ ok: true })
+  })
+
+  it('fails for the test ID fail@upi, whatever its case', async () => {
+    vi.useFakeTimers()
+    const failing = mockPay({ ...upi, upiChoice: 'id', upiId: 'Fail@UPI' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(await failing).toEqual({
+      ok: false,
+      error: 'Your bank declined the UPI request. Retry, or choose another way to pay.',
+    })
+  })
+
+  it('pays with any other UPI ID', async () => {
+    vi.useFakeTimers()
+    const paying = mockPay({ ...upi, upiChoice: 'id', upiId: 'aarav@okaxis' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(await paying).toEqual({ ok: true })
   })
 })

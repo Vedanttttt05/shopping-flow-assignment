@@ -136,3 +136,25 @@
   color: var(--color-text); /* the reason it's unavailable, so keep it readable */
   font-weight: 600;
 }
+
+/* ---------- A failed payment ---------- */
+.pay-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-card);
+  /* When Retry is focused on a phone, keep it clear of the summary bar */
+  scroll-margin-bottom: calc(var(--summary-bar-height, 72px) + var(--space-48));
+}
+
+.pay-error__title {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.pay-error__text {
+  font-size: var(--text-sm);
+}

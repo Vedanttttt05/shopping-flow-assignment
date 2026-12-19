@@ -26,6 +26,7 @@ export function Checkout() {
   // Payment details stay in this page's state only: never saved, so card details can't leak
   const [payment, setPayment] = useState<PaymentDetails>(EMPTY_PAYMENT)
   const [processing, setProcessing] = useState(false)
+  const [payError, setPayError] = useState<string | null>(null) // why the last payment failed
   // A ref changes at once, unlike state, so it can block a second tap that
   // arrives before React has re-rendered the button
   const payingRef = useRef(false)
@@ -47,23 +48,40 @@ export function Checkout() {
     if (payingRef.current || problem !== null) return
     payingRef.current = true
     setProcessing(true)
+    setPayError(null)
 
-    const result = await mockPay()
+    const result = await mockPay(payment)
     payingRef.current = false
     setProcessing(false)
 
-    if (result.ok) {
-      const order = createOrder({
-        lines,
-        amount: totals.payable,
-        paymentLabel: describePayment(payment), // e.g. "Visa •••• 1111": never the full number
-        cashOnDelivery: payment.method === 'cod',
-        address: addresses[selectedIndex],
-        now: new Date(),
-      })
-      // replace: Back from the success page skips this already-paid checkout
-      navigate('/success', { replace: true, state: { order } })
+    if (!result.ok) {
+      setPayError(result.error)
+      return
     }
+
+    const order = createOrder({
+      lines,
+      amount: totals.payable,
+      paymentLabel: describePayment(payment), // e.g. "Visa •••• 1111": never the full number
+      cashOnDelivery: payment.method === 'cod',
+      address: addresses[selectedIndex],
+      now: new Date(),
+    })
+    // replace: Back from the success page skips this already-paid checkout
+    navigate('/success', { replace: true, state: { order } })
+  }
+
+  function retry() {
+    // Retry disappears with the error, so move focus to the Pay button first,
+    // where the shopper then hears the payment processing
+    document.getElementById('pay-button')?.focus()
+    pay()
+  }
+
+  function changePayment(changes: Partial<PaymentDetails>) {
+    setPayError(null) // the details changed, so the old error no longer applies
+    // "previous =>" so quick changes in a row each build on the latest details
+    setPayment((previous) => ({ ...previous, ...changes }))
   }
 
   return (
@@ -87,10 +105,11 @@ export function Checkout() {
 
         <PaymentSection
           details={payment}
-          // "previous =>" so quick changes in a row each build on the latest details
-          onChange={(changes) => setPayment((previous) => ({ ...previous, ...changes }))}
+          onChange={changePayment}
           payable={totals.payable}
           disabled={processing}
+          error={payError}
+          onRetry={retry}
         />
       </div>
 
