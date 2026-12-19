@@ -1,0 +1,240 @@
+[
+  {
+    "id": "hoopform-paint-hi",
+    "brand": "Hoopform",
+    "name": "Paint Hi",
+    "category": "Basketball",
+    "image": "https://images.unsplash.com/photo-1575537302964-96cd47c06b1b?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 11999,
+    "mrp": 14999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": false },
+      { "size": 11, "inStock": false }
+    ]
+  },
+  {
+    "id": "vantor-pacer-3",
+    "brand": "Vantor",
+    "name": "Pacer 3",
+    "category": "Running",
+    "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 4999,
+    "mrp": 6999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": false }
+    ]
+  },
+  {
+    "id": "kerbline-ollie-vulc",
+    "brand": "Kerbline",
+    "name": "Ollie Vulc",
+    "category": "Skate",
+    "image": "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 2299,
+    "mrp": 2999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": false },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "northloop-daybreak-low",
+    "brand": "Northloop",
+    "name": "Daybreak Low",
+    "category": "Lifestyle",
+    "image": "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 3299,
+    "mrp": 4499,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": false },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "vantor-tempo-glide",
+    "brand": "Vantor",
+    "name": "Tempo Glide",
+    "category": "Running",
+    "image": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 7499,
+    "mrp": 9999,
+    "variants": [
+      { "size": 6, "inStock": false },
+      { "size": 7, "inStock": false },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "hoopform-crossover-mid",
+    "brand": "Hoopform",
+    "name": "Crossover Mid",
+    "category": "Basketball",
+    "image": "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 8999,
+    "mrp": 10999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "kerbline-canvas-hi",
+    "brand": "Kerbline",
+    "name": "Canvas Hi",
+    "category": "Skate",
+    "image": "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 1499,
+    "mrp": 2299,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "northloop-petal",
+    "brand": "Northloop",
+    "name": "Petal",
+    "category": "Lifestyle",
+    "image": "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 4299,
+    "mrp": 5499,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": false }
+    ]
+  },
+  {
+    "id": "arkade-sprint-lite",
+    "brand": "Arkade",
+    "name": "Sprint Lite",
+    "category": "Running",
+    "image": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 2499,
+    "mrp": 3999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "hoopform-fadeaway-pro",
+    "brand": "Hoopform",
+    "name": "Fadeaway Pro",
+    "category": "Basketball",
+    "image": "https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 14999,
+    "mrp": 14999,
+    "variants": [
+      { "size": 6, "inStock": false },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "kerbline-grindline-pro",
+    "brand": "Kerbline",
+    "name": "Grindline Pro",
+    "category": "Skate",
+    "image": "https://images.unsplash.com/photo-1584735175097-719d848f8449?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 3499,
+    "mrp": 4299,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "arkade-field-low",
+    "brand": "Arkade",
+    "name": "Field Low",
+    "category": "Lifestyle",
+    "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 3999,
+    "mrp": 3999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "arkade-night-run",
+    "brand": "Arkade",
+    "name": "Night Run",
+    "category": "Running",
+    "image": "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 5999,
+    "mrp": 5999,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  },
+  {
+    "id": "vantor-cloudwalk-knit",
+    "brand": "Vantor",
+    "name": "Cloudwalk Knit",
+    "category": "Lifestyle",
+    "image": "https://images.unsplash.com/photo-1539185441755-769473a23570?w=600&h=600&fit=crop&auto=format&q=80",
+    "price": 5499,
+    "mrp": 6499,
+    "variants": [
+      { "size": 6, "inStock": true },
+      { "size": 7, "inStock": true },
+      { "size": 8, "inStock": true },
+      { "size": 9, "inStock": true },
+      { "size": 10, "inStock": true },
+      { "size": 11, "inStock": true }
+    ]
+  }
+]
