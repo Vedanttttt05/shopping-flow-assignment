@@ -1,0 +1,59 @@
+[
+  {
+    "code": "SAVE200",
+    "title": "₹200 off",
+    "description": "Flat ₹200 off on orders of ₹1,999 and above",
+    "type": "flat",
+    "value": 200,
+    "minOrder": 1999,
+    "expiry": "2027-06-30T23:59:59+05:30"
+  },
+  {
+    "code": "DROP15",
+    "title": "15% off",
+    "description": "Up to ₹300 off on orders of ₹1,499 and above",
+    "type": "percent",
+    "value": 15,
+    "maxDiscount": 300,
+    "minOrder": 1499,
+    "expiry": "2027-06-30T23:59:59+05:30"
+  },
+  {
+    "code": "STREET20",
+    "title": "20% off",
+    "description": "Up to ₹800 off on orders of ₹3,999 and above",
+    "type": "percent",
+    "value": 20,
+    "maxDiscount": 800,
+    "minOrder": 3999,
+    "expiry": "2027-03-31T23:59:59+05:30"
+  },
+  {
+    "code": "KICKS500",
+    "title": "₹500 off",
+    "description": "Flat ₹500 off on orders of ₹4,999 and above",
+    "type": "flat",
+    "value": 500,
+    "minOrder": 4999,
+    "expiry": "2027-12-31T23:59:59+05:30"
+  },
+  {
+    "code": "SNEAKERHEAD",
+    "title": "₹1,000 off",
+    "description": "Flat ₹1,000 off on orders of ₹7,999 and above",
+    "type": "flat",
+    "value": 1000,
+    "minOrder": 7999,
+    "expiry": "2027-12-31T23:59:59+05:30"
+  },
+  {
+    "code": "FESTIVE25",
+    "title": "25% off",
+    "description": "Up to ₹1,000 off on orders of ₹2,999 and above",
+    "type": "percent",
+    "value": 25,
+    "maxDiscount": 1000,
+    "minOrder": 2999,
+    "expiry": "2026-12-12T23:59:59+05:30"
+  }
+]
