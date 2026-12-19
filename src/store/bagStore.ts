@@ -86,8 +86,9 @@ export const useBagStore = create<BagState>()(
             set({
               items,
               appliedCouponCode: null,
-              // "Add ₹500 more to unlock" -> "SAVE200 was removed: add ₹500 more to unlock"
-              couponMessage: `${coupon.code} was removed: ${lowerFirst(check.reason)}`,
+              // An emptied bag drops the coupon quietly: there's nothing left to warn about.
+              // Otherwise: "SAVE200 was removed: add ₹500 more to unlock"
+              couponMessage: items.length === 0 ? null : `${coupon.code} was removed: ${lowerFirst(check.reason)}`,
             })
             return
           }

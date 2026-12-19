@@ -183,6 +183,13 @@ describe('auto-removing a coupon the bag no longer qualifies for', () => {
     expect(bag().couponMessage).toBe('SAVE200 was removed: add ₹500 more to unlock')
   })
 
+  it('drops the coupon quietly when the last line is removed', () => {
+    bagWithSave200()
+    bag().remove(CANVAS_HI, 'UK 8')
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBeNull()
+  })
+
   it('keeps a coupon that still qualifies, with no message', () => {
     bagWithSave200()
     bag().add(LACES, 'Black')
