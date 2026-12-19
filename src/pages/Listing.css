@@ -64,44 +64,6 @@
   gap: var(--space-12);
 }
 
-.select {
-  display: grid;
-  gap: var(--space-4);
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-.select__control {
-  position: relative; /* for the arrow below */
-}
-
-.select__control select {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 40px 0 var(--space-16);
-  appearance: none; /* drop the browser's own arrow so the pill shape is clean */
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-md); /* 16px or more stops iPhones zooming in on focus */
-  cursor: pointer;
-}
-
-/* The select's arrow: a small square with two borders, turned 45° */
-.select__control::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: 18px;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid var(--color-text);
-  border-bottom: 2px solid var(--color-text);
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none; /* clicks go through to the select */
-}
-
 .listing__count {
   margin: var(--space-24) 0 var(--space-16);
   color: var(--color-muted);
