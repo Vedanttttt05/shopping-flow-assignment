@@ -53,56 +53,59 @@ export function PaymentSection({ details, onChange, payable, disabled = false, e
         </h2>
       </div>
 
-      {/* Always in the page, so screen readers announce the error as it appears */}
-      <div role="alert">
-        {error && (
-          <div className="pay-error">
-            <p className="pay-error__title">Payment failed</p>
-            <p className="pay-error__text">{error}</p>
-            {/* Focus moves here when the error appears, next to the methods that fix it */}
-            <button type="button" className="btn btn--dark" onClick={onRetry} autoFocus>
-              Retry
-            </button>
-          </div>
-        )}
+      {/* One wrapper, so the empty error region below adds no gap to the section */}
+      <div>
+        {/* Always in the page, so screen readers announce the error as it appears */}
+        <div role="alert">
+          {error && (
+            <div className="pay-error">
+              <p className="pay-error__title">Payment failed</p>
+              <p className="pay-error__text">{error}</p>
+              {/* Focus moves here when the error appears, next to the methods that fix it */}
+              <button type="button" className="btn btn--dark" onClick={onRetry} autoFocus>
+                Retry
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* disabled on a fieldset disables every input inside it */}
+        <fieldset className="methods" aria-labelledby="payment-title" disabled={disabled}>
+          {methods.map((method) => (
+            <div key={method.value} className={method.unavailable ? 'method method--unavailable' : 'method'}>
+              <label className="method__option">
+                <input
+                  type="radio"
+                  name="payment-method"
+                  className="method__radio"
+                  checked={details.method === method.value}
+                  disabled={method.unavailable}
+                  onChange={() => onChange({ method: method.value })}
+                />
+                <span className="method__text">
+                  <span className="method__name">{method.name}</span>
+                  <span className="method__note">{method.note}</span>
+                </span>
+              </label>
+
+              {details.method === method.value && (
+                <div className="method__panel">
+                  {method.value === 'upi' && <UpiPanel details={details} onChange={onChange} payable={payable} />}
+                  {method.value === 'card' && (
+                    <CardPanel card={details.card} onChange={(card) => onChange({ card: { ...details.card, ...card } })} />
+                  )}
+                  {method.value === 'netbanking' && (
+                    <BankPanel bank={details.bank} onChange={(bank) => onChange({ bank })} payable={payable} />
+                  )}
+                  {method.value === 'cod' && (
+                    <p className="method__hint">Pay {formatINR(payable)} in cash or by UPI when your order arrives.</p>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </fieldset>
       </div>
-
-      {/* disabled on a fieldset disables every input inside it */}
-      <fieldset className="methods" aria-labelledby="payment-title" disabled={disabled}>
-        {methods.map((method) => (
-          <div key={method.value} className={method.unavailable ? 'method method--unavailable' : 'method'}>
-            <label className="method__option">
-              <input
-                type="radio"
-                name="payment-method"
-                className="method__radio"
-                checked={details.method === method.value}
-                disabled={method.unavailable}
-                onChange={() => onChange({ method: method.value })}
-              />
-              <span className="method__text">
-                <span className="method__name">{method.name}</span>
-                <span className="method__note">{method.note}</span>
-              </span>
-            </label>
-
-            {details.method === method.value && (
-              <div className="method__panel">
-                {method.value === 'upi' && <UpiPanel details={details} onChange={onChange} payable={payable} />}
-                {method.value === 'card' && (
-                  <CardPanel card={details.card} onChange={(card) => onChange({ card: { ...details.card, ...card } })} />
-                )}
-                {method.value === 'netbanking' && (
-                  <BankPanel bank={details.bank} onChange={(bank) => onChange({ bank })} payable={payable} />
-                )}
-                {method.value === 'cod' && (
-                  <p className="method__hint">Pay {formatINR(payable)} in cash or by UPI when your order arrives.</p>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
-      </fieldset>
     </section>
   )
 }
