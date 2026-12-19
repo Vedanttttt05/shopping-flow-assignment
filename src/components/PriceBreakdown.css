@@ -1,0 +1,60 @@
+.breakdown {
+  padding: var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.breakdown__title {
+  margin-bottom: var(--space-12);
+  font-size: var(--text-lg);
+}
+
+.breakdown__rows {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+/* Label on the left, amount on the right */
+.breakdown__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.breakdown__row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums; /* lines the digits up down the column */
+}
+
+.breakdown__minus {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.breakdown__row--total {
+  margin-top: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: var(--border);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.breakdown__note {
+  margin-top: var(--space-12);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.breakdown__note strong {
+  color: var(--color-text);
+}
+
+.breakdown__saving {
+  margin-top: var(--space-12);
+  color: var(--color-success);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from 'react'
 import { BagLine } from '../components/BagLine'
+import { PriceBreakdown } from '../components/PriceBreakdown'
 import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
 import { findProduct } from '../data'
 import type { Product } from '../data/types'
-import { selectItemCount, useBagStore, useCouponRecheck, type BagItem } from '../store/bagStore'
+import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck, type BagItem } from '../store/bagStore'
 import './Bag.css'
 
 type Line = { item: BagItem; product: Product }
@@ -28,6 +29,7 @@ export function Bag() {
   useCouponRecheck()
   const items = useBagStore((state) => state.items)
   const itemCount = useBagStore(selectItemCount)
+  const totals = useBagTotals()
   const remove = useBagStore((state) => state.remove)
   const changeVariant = useBagStore((state) => state.changeVariant)
   const [editing, setEditing] = useState<Line | null>(null) // the line whose picker is open
@@ -83,6 +85,10 @@ export function Bag() {
           )
         })}
       </ul>
+
+      <div className="bag__summary">
+        <PriceBreakdown totals={totals} />
+      </div>
 
       {editing && (
         <VariantPicker
