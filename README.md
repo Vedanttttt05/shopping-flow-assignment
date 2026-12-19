@@ -2,7 +2,7 @@
 
 A 5-screen sneaker shopping flow built for the Quickeee assignment: **Listing → Bag → Coupons → Checkout → Success**. It's web only, mobile-first and responsive from 360px to 1440px. There's no backend: products and coupons are mocked, and payments are fake.
 
-**Live:** [LIVE_URL]
+**Live:** https://shopping-flow-assignment.vercel.app/
 
 ## Stack, and why
 
