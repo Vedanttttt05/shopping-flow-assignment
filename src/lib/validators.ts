@@ -16,6 +16,26 @@ export function formatCardNumber(input: string): string {
   return groups.join(' ')
 }
 
+// A complete card number: exactly 16 digits (the spaces from formatCardNumber
+// are allowed) that also pass the Luhn checksum, which catches most typos.
+export function isValidCardNumber(cardNumber: string): boolean {
+  const digits = cardNumber.replace(/ /g, '')
+  if (!/^\d{16}$/.test(digits)) return false
+
+  // Luhn: going from the right, double every second digit (subtracting 9
+  // if that gives more than 9), add everything up; a valid total ends in 0.
+  let total = 0
+  for (let i = 0; i < digits.length; i++) {
+    let digit = Number(digits[digits.length - 1 - i])
+    if (i % 2 === 1) {
+      digit *= 2
+      if (digit > 9) digit -= 9
+    }
+    total += digit
+  }
+  return total % 10 === 0
+}
+
 export type CardType = 'Visa' | 'Mastercard' | 'RuPay' | 'unknown'
 
 // Tells the card network from the first digits. The ranges are simplified

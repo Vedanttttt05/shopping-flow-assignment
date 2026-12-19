@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   detectCardType,
   formatCardNumber,
+  isValidCardNumber,
   isValidCvv,
   isValidExpiry,
   isValidName,
@@ -43,6 +44,39 @@ describe('formatCardNumber', () => {
 
   it('returns an empty string for empty input', () => {
     expect(formatCardNumber('')).toBe('')
+  })
+})
+
+describe('isValidCardNumber', () => {
+  // Well-known test numbers that pass the Luhn checksum
+  const testCards = [
+    { number: '4111 1111 1111 1111', network: 'Visa' },
+    { number: '5555 5555 5555 4444', network: 'Mastercard' },
+    { number: '6522 1111 1111 1119', network: 'RuPay' },
+  ]
+
+  it('accepts valid test numbers and detects the right network', () => {
+    for (const card of testCards) {
+      expect(isValidCardNumber(card.number), card.number).toBe(true)
+      expect(detectCardType(card.number), card.number).toBe(card.network)
+    }
+  })
+
+  it('accepts the number with or without spaces', () => {
+    expect(isValidCardNumber('4111111111111111')).toBe(true)
+  })
+
+  it('rejects a number whose checksum is wrong', () => {
+    // Each is a valid test number with the last digit changed
+    for (const number of ['4111 1111 1111 1112', '5555 5555 5555 4443', '6522 1111 1111 1117']) {
+      expect(isValidCardNumber(number), number).toBe(false)
+    }
+  })
+
+  it('rejects numbers that are not exactly 16 digits', () => {
+    for (const number of ['', '4111 1111 1111 111', '4111 1111 1111 1111 1', '4111-1111-1111-1111', '4111 1111 1111 111a']) {
+      expect(isValidCardNumber(number), number).toBe(false)
+    }
   })
 })
 
