@@ -50,6 +50,7 @@
 
 /* The chosen method's fields, under its row */
 .method__panel {
+  container: method-panel / inline-size; /* so the pill grids can fit their columns to it */
   display: grid;
   gap: var(--space-16);
   padding: 0 var(--space-16) var(--space-16);
@@ -73,14 +74,20 @@
   font-size: var(--text-sm);
 }
 
-/* UPI quick picks: 2 by 2 on phones, one row of 4 when there's room */
+/* UPI quick picks: 2 by 2, or one row of 4 once each pill fits "Google Pay".
+   This goes by the panel's width, not the screen's: from 900px the checkout
+   splits into two columns, so the panel is narrower on a laptop than a tablet */
 .upi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-8);
 }
 
-@media (min-width: 600px) {
+.upi-grid .option__label {
+  white-space: nowrap; /* "Google Pay" stays on one line */
+}
+
+@container method-panel (min-width: 480px) {
   .upi-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
