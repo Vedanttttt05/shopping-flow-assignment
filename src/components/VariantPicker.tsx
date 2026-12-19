@@ -72,7 +72,7 @@ export function VariantPicker({ product, initialVariant, confirmLabel, onConfirm
           <legend className="picker__legend">Select {product.variantName.toLowerCase()}</legend>
           <div className="picker__grid">
             {product.variants.map((variant) => (
-              <label key={variant.label} className="option">
+              <label key={variant.label} className={variant.inStock ? 'option' : 'option option--out-of-stock'}>
                 <input
                   type="radio"
                   className="option__input"

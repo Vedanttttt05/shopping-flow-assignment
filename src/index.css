@@ -452,7 +452,16 @@ main {
   outline-offset: var(--focus-offset);
 }
 
+/* Can't be picked for now, e.g. while a payment is processing: faded like a
+   disabled button, so a chosen pill still shows as chosen */
 .option__input:disabled + .option__label {
+  opacity: 0.4;
+}
+
+/* Out of stock: greyed and struck through instead of faded, so it reads as gone
+   rather than paused. The size picker adds option--out-of-stock to the <label> */
+.option--out-of-stock .option__input + .option__label {
+  opacity: 1;
   background: var(--color-bg);
   color: var(--color-muted);
   text-decoration: line-through;

@@ -137,6 +137,18 @@
   font-weight: 600;
 }
 
+/* ---------- While a payment is processing ---------- */
+/* The fieldset is disabled, so nothing can be picked: every method fades, like its
+   pills (see .option in index.css) */
+.methods:disabled .method__option {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.methods:disabled .method__radio {
+  cursor: not-allowed; /* browsers give radios their own arrow cursor */
+}
+
 /* ---------- A failed payment ---------- */
 .pay-error {
   display: grid;
