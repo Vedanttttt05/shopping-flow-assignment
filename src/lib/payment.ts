@@ -1,6 +1,10 @@
+import { formatINR } from './format'
 import { detectCardType, isValidCardNumber, isValidCvv, isValidExpiry, isValidName, isValidUpi } from './validators'
 
-export type PaymentMethod = 'upi' | 'card'
+export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'cod'
+
+// Cash on delivery is only offered below this amount
+export const COD_LIMIT = 5000
 
 export const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm'] as const
 export type UpiApp = (typeof UPI_APPS)[number] // 'Google Pay' | 'PhonePe' | 'Paytm'
@@ -24,6 +28,7 @@ export type PaymentDetails = {
   upiChoice: UpiChoice | null
   upiId: string
   card: CardDetails
+  bank: string | null // for net banking
 }
 
 export const EMPTY_PAYMENT: PaymentDetails = {
@@ -31,6 +36,7 @@ export const EMPTY_PAYMENT: PaymentDetails = {
   upiChoice: null,
   upiId: '',
   card: { number: '', expiry: '', cvv: '', name: '' },
+  bank: null,
 }
 
 // The message for the UPI ID field, or null when it's fine
@@ -67,9 +73,16 @@ export function validateCard(card: CardDetails, now: Date = new Date()): CardErr
   return errors
 }
 
+export function isCodAvailable(payable: number): boolean {
+  return payable < COD_LIMIT
+}
+
+// Shown on the cash on delivery option when it can't be chosen
+export const COD_UNAVAILABLE_REASON = `Only on orders under ${formatINR(COD_LIMIT)}`
+
 // Why the shopper can't pay yet (shown beside the Pay button),
 // or null when the chosen method has everything it needs
-export function getPaymentProblem(details: PaymentDetails, now: Date = new Date()): string | null {
+export function getPaymentProblem(details: PaymentDetails, payable: number, now: Date = new Date()): string | null {
   switch (details.method) {
     case null:
       return 'Choose a payment method'
@@ -80,5 +93,10 @@ export function getPaymentProblem(details: PaymentDetails, now: Date = new Date(
     case 'card':
       if (Object.keys(validateCard(details.card, now)).length > 0) return 'Complete your card details'
       return null
+    case 'netbanking':
+      return details.bank === null ? 'Choose your bank' : null
+    case 'cod':
+      // The amount could have gone up after cash on delivery was picked
+      return isCodAvailable(payable) ? null : COD_UNAVAILABLE_REASON
   }
 }

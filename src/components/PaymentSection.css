@@ -104,3 +104,35 @@
   font-size: var(--text-xs);
   font-weight: 700;
 }
+
+/* ---------- Net banking ---------- */
+/* Five popular banks: 3 then 2 on phones, one row when there's room */
+.bank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+@media (min-width: 600px) {
+  .bank-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* ---------- A method that can't be chosen (cash on delivery over ₹5,000) ---------- */
+.method--unavailable {
+  background: var(--color-bg);
+}
+
+.method--unavailable .method__option {
+  cursor: not-allowed;
+}
+
+.method--unavailable .method__name {
+  color: var(--color-muted);
+}
+
+.method--unavailable .method__note {
+  color: var(--color-text); /* the reason it's unavailable, so keep it readable */
+  font-weight: 600;
+}

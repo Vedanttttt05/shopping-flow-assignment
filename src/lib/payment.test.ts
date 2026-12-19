@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_PAYMENT, getPaymentProblem, upiIdError, validateCard, type CardDetails, type PaymentDetails } from './payment'
+import {
+  EMPTY_PAYMENT,
+  getPaymentProblem,
+  isCodAvailable,
+  upiIdError,
+  validateCard,
+  type CardDetails,
+  type PaymentDetails,
+} from './payment'
 
 const upi: PaymentDetails = { ...EMPTY_PAYMENT, method: 'upi' }
 
@@ -28,32 +36,56 @@ describe('upiIdError', () => {
 })
 
 describe('getPaymentProblem', () => {
+  const payable = 2798 // any amount under the cash on delivery limit
+
   it('asks for a method first', () => {
-    expect(getPaymentProblem(EMPTY_PAYMENT)).toBe('Choose a payment method')
+    expect(getPaymentProblem(EMPTY_PAYMENT, payable)).toBe('Choose a payment method')
   })
 
   it('asks for a UPI app or ID once UPI is chosen', () => {
-    expect(getPaymentProblem(upi)).toBe('Choose a UPI app or enter your UPI ID')
+    expect(getPaymentProblem(upi, payable)).toBe('Choose a UPI app or enter your UPI ID')
   })
 
   it('is ready with a UPI app picked', () => {
-    expect(getPaymentProblem({ ...upi, upiChoice: 'PhonePe' })).toBeNull()
+    expect(getPaymentProblem({ ...upi, upiChoice: 'PhonePe' }, payable)).toBeNull()
   })
 
   it('waits for a valid UPI ID when paying by ID', () => {
-    expect(getPaymentProblem({ ...upi, upiChoice: 'id', upiId: 'aarav' })).toBe('Enter a valid UPI ID')
-    expect(getPaymentProblem({ ...upi, upiChoice: 'id', upiId: 'aarav@okaxis' })).toBeNull()
+    expect(getPaymentProblem({ ...upi, upiChoice: 'id', upiId: 'aarav' }, payable)).toBe('Enter a valid UPI ID')
+    expect(getPaymentProblem({ ...upi, upiChoice: 'id', upiId: 'aarav@okaxis' }, payable)).toBeNull()
   })
 
   it('ignores a half-typed UPI ID when an app is picked instead', () => {
-    expect(getPaymentProblem({ ...upi, upiChoice: 'Paytm', upiId: 'aar' })).toBeNull()
+    expect(getPaymentProblem({ ...upi, upiChoice: 'Paytm', upiId: 'aar' }, payable)).toBeNull()
   })
 
   it('waits for complete card details', () => {
     const card: PaymentDetails = { ...EMPTY_PAYMENT, method: 'card' }
-    expect(getPaymentProblem(card, now)).toBe('Complete your card details')
-    expect(getPaymentProblem({ ...card, card: { ...goodCard, cvv: '12' } }, now)).toBe('Complete your card details')
-    expect(getPaymentProblem({ ...card, card: goodCard }, now)).toBeNull()
+    expect(getPaymentProblem(card, payable, now)).toBe('Complete your card details')
+    expect(getPaymentProblem({ ...card, card: { ...goodCard, cvv: '12' } }, payable, now)).toBe(
+      'Complete your card details',
+    )
+    expect(getPaymentProblem({ ...card, card: goodCard }, payable, now)).toBeNull()
+  })
+
+  it('waits for a bank to be chosen for net banking', () => {
+    const netbanking: PaymentDetails = { ...EMPTY_PAYMENT, method: 'netbanking' }
+    expect(getPaymentProblem(netbanking, payable)).toBe('Choose your bank')
+    expect(getPaymentProblem({ ...netbanking, bank: 'Canara Bank' }, payable)).toBeNull()
+  })
+
+  it('allows cash on delivery only under ₹5,000', () => {
+    const cod: PaymentDetails = { ...EMPTY_PAYMENT, method: 'cod' }
+    expect(getPaymentProblem(cod, 4999)).toBeNull()
+    expect(getPaymentProblem(cod, 5000)).toBe('Only on orders under ₹5,000')
+  })
+})
+
+describe('isCodAvailable', () => {
+  it('is offered below ₹5,000 and not from ₹5,000 up', () => {
+    expect(isCodAvailable(4999)).toBe(true)
+    expect(isCodAvailable(5000)).toBe(false)
+    expect(isCodAvailable(28186)).toBe(false)
   })
 })
 

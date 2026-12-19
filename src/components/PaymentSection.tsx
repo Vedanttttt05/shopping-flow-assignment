@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import { ALL_BANKS, POPULAR_BANKS } from '../data/banks'
 import { formatINR } from '../lib/format'
 import {
+  COD_UNAVAILABLE_REASON,
+  isCodAvailable,
   UPI_APPS,
   upiIdError,
   validateCard,
@@ -21,14 +24,25 @@ type Props = {
   disabled?: boolean // while a payment is processing
 }
 
-const METHODS: { value: PaymentMethod; name: string; note: string }[] = [
-  { value: 'upi', name: 'UPI', note: 'Google Pay, PhonePe, Paytm or any UPI ID' },
-  { value: 'card', name: 'Credit or debit card', note: 'Visa, Mastercard and RuPay' },
-]
+type MethodOption = { value: PaymentMethod; name: string; note: string; unavailable?: boolean }
 
 // One radio per method (arrow keys move between them). The chosen method's
 // fields open right under it, so Tab goes from the radio straight into them.
 export function PaymentSection({ details, onChange, payable, disabled = false }: Props) {
+  const codAvailable = isCodAvailable(payable)
+  const methods: MethodOption[] = [
+    { value: 'upi', name: 'UPI', note: 'Google Pay, PhonePe, Paytm or any UPI ID' },
+    { value: 'card', name: 'Credit or debit card', note: 'Visa, Mastercard and RuPay' },
+    { value: 'netbanking', name: 'Net banking', note: 'All major banks' },
+    {
+      value: 'cod',
+      name: 'Cash on delivery',
+      // When it can't be chosen, the note says why
+      note: codAvailable ? 'Pay in cash or by UPI when it arrives' : COD_UNAVAILABLE_REASON,
+      unavailable: !codAvailable,
+    },
+  ]
+
   return (
     <section className="checkout-section" aria-labelledby="payment-title">
       <div className="checkout-section__head">
@@ -39,14 +53,15 @@ export function PaymentSection({ details, onChange, payable, disabled = false }:
 
       {/* disabled on a fieldset disables every input inside it */}
       <fieldset className="methods" aria-labelledby="payment-title" disabled={disabled}>
-        {METHODS.map((method) => (
-          <div key={method.value} className="method">
+        {methods.map((method) => (
+          <div key={method.value} className={method.unavailable ? 'method method--unavailable' : 'method'}>
             <label className="method__option">
               <input
                 type="radio"
                 name="payment-method"
                 className="method__radio"
                 checked={details.method === method.value}
+                disabled={method.unavailable}
                 onChange={() => onChange({ method: method.value })}
               />
               <span className="method__text">
@@ -60,6 +75,12 @@ export function PaymentSection({ details, onChange, payable, disabled = false }:
                 {method.value === 'upi' && <UpiPanel details={details} onChange={onChange} payable={payable} />}
                 {method.value === 'card' && (
                   <CardPanel card={details.card} onChange={(card) => onChange({ card: { ...details.card, ...card } })} />
+                )}
+                {method.value === 'netbanking' && (
+                  <BankPanel bank={details.bank} onChange={(bank) => onChange({ bank })} payable={payable} />
+                )}
+                {method.value === 'cod' && (
+                  <p className="method__hint">Pay {formatINR(payable)} in cash or by UPI when your order arrives.</p>
                 )}
               </div>
             )}
@@ -191,6 +212,61 @@ function CardPanel({ card, onChange }: CardPanelProps) {
         onBlur={() => touch('name')}
         error={errorFor('name')}
       />
+    </>
+  )
+}
+
+type BankPanelProps = {
+  bank: string | null
+  onChange: (bank: string) => void
+  payable: number
+}
+
+// Popular banks as quick picks, every bank in the dropdown. Both set the same
+// value, so picking SBI in either place shows as picked in both.
+function BankPanel({ bank, onChange, payable }: BankPanelProps) {
+  return (
+    <>
+      <fieldset className="method__choices">
+        <legend className="method__legend">Popular banks</legend>
+        <div className="bank-grid">
+          {POPULAR_BANKS.map(({ name, short }) => (
+            <label key={name} className="option">
+              <input
+                type="radio"
+                name="bank"
+                className="option__input"
+                aria-label={name} // the pill shows "SBI"; screen readers hear the full name
+                checked={bank === name}
+                onChange={() => onChange(name)}
+              />
+              <span className="option__label">{short}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="field">
+        <span className="field__label">Or choose from all banks</span>
+        <span className="select__control">
+          <select value={bank ?? ''} onChange={(event) => onChange(event.target.value)}>
+            <option value="" disabled>
+              Choose a bank
+            </option>
+            {ALL_BANKS.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+
+      {bank && (
+        <p className="method__hint">
+          You'll sign in to {bank} to approve {formatINR(payable)}.
+        </p>
+      )}
     </>
   )
 }
