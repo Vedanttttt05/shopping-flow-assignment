@@ -1,6 +1,7 @@
 .toast-region {
   position: fixed;
-  /* A page with its own sticky bar sets --toast-offset so the toast clears it */
+  /* Always above the footer. A page with its own sticky bar over the footer
+     sets --toast-offset to the height of both, so the toast clears the bar too. */
   bottom: calc(var(--toast-offset, var(--footer-height)) + var(--space-16));
   left: var(--gutter);
   right: var(--gutter);

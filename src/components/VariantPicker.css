@@ -1,8 +1,11 @@
-/* Phones: a sheet pinned to the bottom of the screen */
+/* Phones: a sheet pinned to the bottom of the screen, just above the footer */
 .picker {
+  /* An open dialog fills the whole screen by default. Ending it at the
+     footer keeps the footer in view, and puts the sheet's bottom on top of it. */
+  inset: 0 0 var(--footer-height) 0;
   width: 100%;
   max-width: 100%; /* the browser's default leaves a gap at the sides */
-  max-height: 85dvh;
+  max-height: calc(100dvh - var(--footer-height) - var(--space-48));
   margin: auto 0 0; /* auto top margin pushes the sheet to the bottom */
   padding: 0;
   border: 0;
@@ -16,6 +19,9 @@
 }
 
 .picker::backdrop {
+  /* The dim stops at the footer too. The 40px fallback is for older browsers,
+     where the backdrop can't see variables from the page. */
+  bottom: var(--footer-height, 40px);
   background: rgb(17 17 17 / 0.5); /* a plain dim, no blur */
 }
 
