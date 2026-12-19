@@ -1,0 +1,52 @@
+.header {
+  background: var(--color-bg);
+  border-bottom: var(--border);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+}
+
+.header__logo {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.header__bag {
+  position: relative; /* lets the count badge sit on the icon's corner */
+  display: grid;
+  place-items: center;
+  width: 44px; /* 44px is a comfortable minimum tap target */
+  height: 44px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.header__bag:hover {
+  background: var(--color-surface);
+}
+
+.header__count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  /* Dark text on orange: white on this orange is too low-contrast at this size */
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1;
+}
