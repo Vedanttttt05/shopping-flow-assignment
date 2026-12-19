@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { selectItemCount, selectTotals, useBagStore } from './bagStore'
 
 // Node has no working localStorage, so the store gets a simple in-memory one.
@@ -21,6 +21,12 @@ const bag = () => useBagStore.getState()
 
 beforeEach(() => {
   useBagStore.setState({ items: [], appliedCouponCode: null })
+  // Coupons depend on today's date, so every test runs on a fixed "today"
+  vi.setSystemTime(new Date('2026-12-19T12:00:00+05:30'))
+})
+
+afterAll(() => {
+  vi.useRealTimers()
 })
 
 describe('add', () => {
@@ -79,11 +85,87 @@ describe('setQty', () => {
   })
 })
 
-describe('clear', () => {
-  it('empties the bag', () => {
+describe('changeVariant', () => {
+  it('moves a line to another size and keeps its place', () => {
     bag().add(CANVAS_HI, 'UK 8')
+    bag().add(LACES, 'Black')
+    bag().changeVariant(CANVAS_HI, 'UK 8', 'UK 10')
+    expect(bag().items).toEqual([
+      { productId: CANVAS_HI, variant: 'UK 10', qty: 1 },
+      { productId: LACES, variant: 'Black', qty: 1 },
+    ])
+  })
+
+  it('merges into the line that already has that size', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 2)
+    bag().add(CANVAS_HI, 'UK 9')
+    bag().changeVariant(CANVAS_HI, 'UK 8', 'UK 9')
+    expect(bag().items).toEqual([{ productId: CANVAS_HI, variant: 'UK 9', qty: 3 }])
+  })
+
+  it('caps a merged quantity at 10', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 7)
+    bag().add(CANVAS_HI, 'UK 9')
+    bag().setQty(CANVAS_HI, 'UK 9', 6)
+    bag().changeVariant(CANVAS_HI, 'UK 8', 'UK 9')
+    expect(bag().items).toEqual([{ productId: CANVAS_HI, variant: 'UK 9', qty: 10 }])
+  })
+
+  it('ignores a change to an out-of-stock size', () => {
+    bag().add(PACER_3, 'UK 8')
+    bag().changeVariant(PACER_3, 'UK 8', 'UK 11')
+    expect(bag().items).toEqual([{ productId: PACER_3, variant: 'UK 8', qty: 1 }])
+  })
+})
+
+describe('coupons', () => {
+  // Two pairs of Canvas Hi: subtotal ₹2,998
+  function addTwoPairs() {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 2)
+  }
+
+  it('applies a valid code typed in lower case and takes it off the total', () => {
+    addTwoPairs()
+    expect(bag().applyCoupon(' save200 ')).toBeNull()
+    expect(bag().appliedCouponCode).toBe('SAVE200')
+    expect(selectTotals(bag())).toMatchObject({ subtotal: 2998, couponDiscount: 200, payable: 2798 })
+  })
+
+  it('returns the reason and applies nothing when the coupon does not work', () => {
+    addTwoPairs()
+    expect(bag().applyCoupon('SNEAKERHEAD')).toBe('Add ₹5,001 more to unlock')
+    expect(bag().applyCoupon('FESTIVE25')).toBe('Expired on 12 Dec')
+    expect(bag().applyCoupon('NOPE')).toBe("This code doesn't exist")
+    expect(bag().appliedCouponCode).toBeNull()
+  })
+
+  it('replaces the applied coupon with a new one', () => {
+    addTwoPairs()
+    bag().applyCoupon('SAVE200')
+    bag().applyCoupon('DROP15')
+    expect(bag().appliedCouponCode).toBe('DROP15')
+  })
+
+  it('removes the applied coupon', () => {
+    addTwoPairs()
+    bag().applyCoupon('SAVE200')
+    bag().removeCoupon()
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(selectTotals(bag()).couponDiscount).toBe(0)
+  })
+})
+
+describe('clear', () => {
+  it('empties the bag and drops the coupon', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 2)
+    bag().applyCoupon('SAVE200')
     bag().clear()
     expect(bag().items).toEqual([])
+    expect(bag().appliedCouponCode).toBeNull()
   })
 })
 

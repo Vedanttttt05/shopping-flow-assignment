@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 import { coupons, findProduct } from '../data'
 import type { Coupon } from '../data/types'
+import { findCouponByCode } from '../lib/coupons'
 import { getTotals, type PricedItem, type Totals } from '../lib/pricing'
 
 export const MIN_QTY = 1
@@ -23,6 +24,9 @@ export type BagState = {
   add: (productId: string, variant: string) => void
   remove: (productId: string, variant: string) => void
   setQty: (productId: string, variant: string, qty: number) => void
+  changeVariant: (productId: string, fromVariant: string, toVariant: string) => void
+  applyCoupon: (code: string) => string | null // returns an error message, or null on success
+  removeCoupon: () => void
   clear: () => void
 }
 
@@ -92,6 +96,39 @@ export const useBagStore = create<BagState>()(
             get().items.map((item) => (isSameLine(item, productId, variant) ? { ...item, qty: clampQty(qty) } : item)),
           )
         },
+
+        // E.g. UK 8 -> UK 9 from the bag screen
+        changeVariant: (productId, fromVariant, toVariant) => {
+          if (fromVariant === toVariant || !isInStock(productId, toVariant)) return
+          const items = get().items
+          const moving = items.find((item) => isSameLine(item, productId, fromVariant))
+          if (!moving) return
+
+          const existing = items.find((item) => isSameLine(item, productId, toVariant))
+          if (existing) {
+            // That variant is already in the bag: merge the quantities into it and drop the old line
+            setItems(
+              items
+                .filter((item) => item !== moving)
+                .map((item) => (item === existing ? { ...item, qty: clampQty(item.qty + moving.qty) } : item)),
+            )
+          } else {
+            // Otherwise relabel the line, keeping its place in the bag
+            setItems(items.map((item) => (item === moving ? { ...item, variant: toVariant } : item)))
+          }
+        },
+
+        // Used for both a tapped coupon and a typed code. Only a coupon that
+        // works for the current bag is applied; otherwise the reason is returned.
+        applyCoupon: (code) => {
+          const { subtotal } = selectTotals(get())
+          const result = findCouponByCode(code, subtotal, new Date())
+          if (result.error !== null) return result.error
+          set({ appliedCouponCode: result.coupon.code })
+          return null
+        },
+
+        removeCoupon: () => set({ appliedCouponCode: null }),
 
         // Empties the bag, e.g. after an order is placed
         clear: () => set({ items: [], appliedCouponCode: null }),
