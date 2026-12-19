@@ -1,6 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { BagLine } from '../components/BagLine'
 import { CouponRow } from '../components/CouponRow'
+import { BagIcon } from '../components/icons'
 import { PriceBreakdown } from '../components/PriceBreakdown'
 import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
@@ -42,7 +45,9 @@ export function Bag() {
   const lines = withProducts(items)
 
   function removeLine({ item, product }: Line) {
-    remove(item.productId, item.variant)
+    // flushSync makes React update the page straight away, so if that was the
+    // last item, the empty-bag heading is already there for the focus below
+    flushSync(() => remove(item.productId, item.variant))
     setToast(`Removed ${product.name}`)
     // The remove button is gone with its line, so put keyboard focus somewhere sensible
     headingRef.current?.focus()
@@ -61,36 +66,42 @@ export function Bag() {
 
   return (
     <div className="bag">
-      <div className="bag__head">
-        {/* tabIndex={-1}: can be focused from code, but isn't a Tab stop */}
-        <h1 className="bag__title" ref={headingRef} tabIndex={-1}>
-          Your bag
-        </h1>
-        <p className="bag__count">
-          {itemCount} {itemCount === 1 ? 'item' : 'items'}
-        </p>
-      </div>
+      {lines.length === 0 ? (
+        <EmptyBag headingRef={headingRef} />
+      ) : (
+        <>
+          <div className="bag__head">
+            {/* tabIndex={-1}: can be focused from code, but isn't a Tab stop */}
+            <h1 className="bag__title" ref={headingRef} tabIndex={-1}>
+              Your bag
+            </h1>
+            <p className="bag__count">
+              {itemCount} {itemCount === 1 ? 'item' : 'items'}
+            </p>
+          </div>
 
-      <ul className="bag__lines" role="list">
-        {lines.map((line) => {
-          const key = lineKey(line.item.productId, line.item.variant)
-          return (
-            <BagLine
-              key={key}
-              item={line.item}
-              product={line.product}
-              focusChange={key === changedKey}
-              onChangeVariant={() => setEditing(line)}
-              onRemove={() => removeLine(line)}
-            />
-          )
-        })}
-      </ul>
+          <ul className="bag__lines" role="list">
+            {lines.map((line) => {
+              const key = lineKey(line.item.productId, line.item.variant)
+              return (
+                <BagLine
+                  key={key}
+                  item={line.item}
+                  product={line.product}
+                  focusChange={key === changedKey}
+                  onChangeVariant={() => setEditing(line)}
+                  onRemove={() => removeLine(line)}
+                />
+              )
+            })}
+          </ul>
 
-      <div className="bag__summary">
-        <CouponRow discount={totals.couponDiscount} />
-        <PriceBreakdown totals={totals} />
-      </div>
+          <div className="bag__summary">
+            <CouponRow discount={totals.couponDiscount} />
+            <PriceBreakdown totals={totals} />
+          </div>
+        </>
+      )}
 
       {editing && (
         <VariantPicker
@@ -103,6 +114,27 @@ export function Bag() {
       )}
 
       <Toast message={toast} onDone={hideToast} />
+    </div>
+  )
+}
+
+type EmptyBagProps = {
+  headingRef: RefObject<HTMLHeadingElement | null>
+}
+
+function EmptyBag({ headingRef }: EmptyBagProps) {
+  return (
+    <div className="bag-empty">
+      <div className="bag-empty__icon">
+        <BagIcon size={32} />
+      </div>
+      <h1 className="bag-empty__title" ref={headingRef} tabIndex={-1}>
+        Your bag is empty
+      </h1>
+      <p className="bag-empty__text">Pick a pair from the drop and it will wait for you here.</p>
+      <Link to="/" className="btn btn--dark">
+        Start shopping
+      </Link>
     </div>
   )
 }

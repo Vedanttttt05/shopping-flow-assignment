@@ -24,6 +24,15 @@ function Icon({ size = 20, children }: IconProps & { children: ReactNode }) {
   )
 }
 
+export function BagIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 7h12l1 13H5L6 7Z" />
+      <path d="M9 7V6a3 3 0 0 1 6 0v1" />
+    </Icon>
+  )
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>
