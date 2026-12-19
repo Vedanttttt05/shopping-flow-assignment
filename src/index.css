@@ -10,8 +10,13 @@
   --color-text: #111111;
   --color-muted: #6b6b6b;
   --color-border: #e2ded6;
-  --color-accent: #ff5a1f; /* orange: primary actions, highlights */
-  --color-success: #1f9d55;
+  /* Orange fill for buttons, badges and highlights. Put black text on it, not white:
+     black on this orange is 6.06:1, white is only 3.12:1 */
+  --color-accent: #ff5a1f;
+  /* Darker orange for orange text, links and the focus ring:
+     4.63:1 on the off-white background, 5.18:1 on white */
+  --color-accent-strong: #c2410c;
+  --color-success: #15803d; /* 5.02:1 on white, 4.49:1 on the off-white background */
   --color-error: #d93025;
 
   /* Fonts */
@@ -47,7 +52,7 @@
   --ease: ease;
 
   /* Focus ring (accessibility) */
-  --focus-ring: 2px solid var(--color-accent);
+  --focus-ring: 2px solid var(--color-accent-strong);
   --focus-offset: 2px;
 
   /* Layout */
