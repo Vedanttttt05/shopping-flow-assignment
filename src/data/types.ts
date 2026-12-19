@@ -1,10 +1,11 @@
 // Shapes of the mock data in this folder
 
-export type Category = 'Running' | 'Lifestyle' | 'Basketball' | 'Skate'
+export type Category = 'Running' | 'Lifestyle' | 'Basketball' | 'Skate' | 'Accessories'
 
-// One size option of a product (UK sizes)
+// One option of a product: a shoe size ("UK 8"), a sock size ("M"),
+// a lace colour ("Black") or "One size". The label is unique within a product.
 export type Variant = {
-  size: number
+  label: string
   inStock: boolean
 }
 
@@ -16,6 +17,7 @@ export type Product = {
   image: string
   price: number // selling price, whole rupees
   mrp: number // maximum retail price before discount, whole rupees
+  variantName: 'Size' | 'Colour' // what the options are, e.g. for "Select size"
   variants: Variant[]
 }
 
