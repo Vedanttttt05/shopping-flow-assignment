@@ -7,28 +7,23 @@ import { EmptyBag } from '../components/EmptyBag'
 import { PriceBreakdown } from '../components/PriceBreakdown'
 import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
-import { findProduct } from '../data'
-import type { Product } from '../data/types'
 import { formatINR } from '../lib/format'
-import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck, type BagItem } from '../store/bagStore'
+import {
+  selectItemCount,
+  useBagStore,
+  useBagTotals,
+  useCouponRecheck,
+  withProducts,
+  type ProductLine,
+} from '../store/bagStore'
 import './Bag.css'
 
-type Line = { item: BagItem; product: Product }
 
 // A line is one product in one size, so the pair identifies it
 function lineKey(productId: string, variant: string) {
   return `${productId}-${variant}`
 }
 
-// Pairs each bag line with its product. A line whose product is no longer sold is left out.
-function withProducts(items: BagItem[]): Line[] {
-  const lines: Line[] = []
-  for (const item of items) {
-    const product = findProduct(item.productId)
-    if (product) lines.push({ item, product })
-  }
-  return lines
-}
 
 export function Bag() {
   useCouponRecheck()
@@ -37,7 +32,7 @@ export function Bag() {
   const totals = useBagTotals()
   const remove = useBagStore((state) => state.remove)
   const changeVariant = useBagStore((state) => state.changeVariant)
-  const [editing, setEditing] = useState<Line | null>(null) // the line whose picker is open
+  const [editing, setEditing] = useState<ProductLine | null>(null) // the line whose picker is open
   const [changedKey, setChangedKey] = useState<string | null>(null) // the line to focus after a change
   const location = useLocation()
   const navigate = useNavigate()
@@ -55,7 +50,7 @@ export function Bag() {
 
   const lines = withProducts(items)
 
-  function removeLine({ item, product }: Line) {
+  function removeLine({ item, product }: ProductLine) {
     // flushSync makes React update the page straight away, so if that was the
     // last item, the empty-bag heading is already there for the focus below
     flushSync(() => remove(item.productId, item.variant))
@@ -71,7 +66,7 @@ export function Bag() {
     heading?.focus({ preventScroll: true }) // already scrolled, don't scroll again
   }
 
-  function updateVariant({ item }: Line, variant: string) {
+  function updateVariant({ item }: ProductLine, variant: string) {
     changeVariant(item.productId, item.variant, variant)
     setChangedKey(lineKey(item.productId, variant))
     // Merging into a line that already has that size can hit the limit of 10

@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 import { coupons, findProduct } from '../data'
-import type { Coupon } from '../data/types'
+import type { Coupon, Product } from '../data/types'
 import { checkCoupon, findCouponByCode } from '../lib/coupons'
 import { getTotals, type PricedItem, type Totals } from '../lib/pricing'
 
@@ -220,6 +220,19 @@ export function selectTotals(state: BagState): Totals {
 // useShallow re-renders only when one of the numbers inside actually changes.
 export function useBagTotals(): Totals {
   return useBagStore(useShallow(selectTotals))
+}
+
+// A bag line together with its product, for screens that show names and pictures
+export type ProductLine = { item: BagItem; product: Product }
+
+// Pairs each bag line with its product. A line whose product is no longer sold is left out.
+export function withProducts(items: BagItem[]): ProductLine[] {
+  const lines: ProductLine[] = []
+  for (const item of items) {
+    const product = findProduct(item.productId)
+    if (product) lines.push({ item, product })
+  }
+  return lines
 }
 
 // For screens that show the coupon (bag, checkout): re-checks it once when the screen opens

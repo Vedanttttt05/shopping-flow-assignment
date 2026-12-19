@@ -1,0 +1,23 @@
+/* A margin, not a gap on the parent: the live region around it is always
+   there, even when empty, and a gap would leave space for it */
+.coupon-message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.coupon-message p {
+  flex: 1;
+}
+
+.coupon-message .icon-btn {
+  color: var(--color-text);
+}

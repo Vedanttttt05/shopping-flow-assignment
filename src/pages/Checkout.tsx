@@ -2,14 +2,18 @@ import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { AddressSection } from '../components/AddressSection'
 import { ChevronLeftIcon } from '../components/icons'
+import { OrderSummary } from '../components/OrderSummary'
 import { savedAddress } from '../data/address'
 import type { Address } from '../data/types'
-import { useBagStore, useCouponRecheck } from '../store/bagStore'
+import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck, withProducts } from '../store/bagStore'
 import './Checkout.css'
 
 export function Checkout() {
   useCouponRecheck()
   const items = useBagStore((state) => state.items)
+  const itemCount = useBagStore(selectItemCount)
+  const totals = useBagTotals()
+  const lines = withProducts(items)
   // Addresses are mocked: the saved one plus any added here, kept only while the page is open
   const [addresses, setAddresses] = useState<Address[]>([savedAddress])
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -43,6 +47,8 @@ export function Checkout() {
           onAdd={addAddress}
         />
       </div>
+
+      <OrderSummary lines={lines} totals={totals} itemCount={itemCount} />
     </div>
   )
 }

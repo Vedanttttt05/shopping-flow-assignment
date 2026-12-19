@@ -1,7 +1,24 @@
+.checkout {
+  --summary-bar-height: 72px;
+  /* Phones: room at the end so the summary bar never hides the last of the form */
+  padding-bottom: var(--summary-bar-height);
+}
+
 .checkout__main {
   display: grid;
   gap: var(--space-16);
   align-content: start;
+}
+
+/* Wide screens: the form on the left, the summary column on the right */
+@media (min-width: 900px) {
+  .checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    gap: var(--space-32);
+    padding-bottom: 0;
+  }
 }
 
 .checkout__title {
