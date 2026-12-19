@@ -1,0 +1,25 @@
+/* The bag is calmer than the listing: smaller type, black and white, orange only for the main action */
+.bag__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.bag__title {
+  font-size: var(--text-2xl);
+}
+
+.bag__count {
+  color: var(--color-muted);
+}
+
+/* All lines share one white panel, separated by thin rules */
+.bag__lines {
+  padding: 0;
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  list-style: none;
+}

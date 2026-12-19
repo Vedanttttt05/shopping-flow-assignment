@@ -268,6 +268,21 @@ main {
   }
 }
 
+/* A button that looks like a text link, e.g. "Change" */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* tap target, even though it looks like a word */
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--color-accent-strong); /* the darker orange: 4.6:1 or better */
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 /* While a modal is open, the page behind it shouldn't scroll */
 html:has(dialog[open]) {
   overflow: hidden;
