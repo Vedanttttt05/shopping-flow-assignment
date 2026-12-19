@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { BagLine } from '../components/BagLine'
 import { CouponRow } from '../components/CouponRow'
-import { BagIcon } from '../components/icons'
+import { EmptyBag } from '../components/EmptyBag'
 import { PriceBreakdown } from '../components/PriceBreakdown'
 import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
@@ -77,7 +77,7 @@ export function Bag() {
   return (
     <div className={isEmpty ? 'bag' : 'bag bag--filled'}>
       {isEmpty ? (
-        <EmptyBag headingRef={headingRef} />
+        <EmptyBag text="Pick a pair from the drop and it will wait for you here." headingRef={headingRef} />
       ) : (
         <>
           <div className="bag__main">
@@ -142,27 +142,6 @@ export function Bag() {
       )}
 
       <Toast message={toast} onDone={hideToast} />
-    </div>
-  )
-}
-
-type EmptyBagProps = {
-  headingRef: RefObject<HTMLHeadingElement | null>
-}
-
-function EmptyBag({ headingRef }: EmptyBagProps) {
-  return (
-    <div className="bag-empty">
-      <div className="bag-empty__icon">
-        <BagIcon size={32} />
-      </div>
-      <h1 className="bag-empty__title" ref={headingRef} tabIndex={-1}>
-        Your bag is empty
-      </h1>
-      <p className="bag-empty__text">Pick a pair from the drop and it will wait for you here.</p>
-      <Link to="/" className="btn btn--dark">
-        Start shopping
-      </Link>
     </div>
   )
 }
