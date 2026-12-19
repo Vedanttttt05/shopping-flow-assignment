@@ -1,0 +1,76 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* cards in the same grid row line up at the bottom */
+}
+
+/* The photo sits in a white frame; the text sits on the page background */
+.card__media {
+  position: relative; /* lets the sticker sit on the photo's corner */
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.card__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+/* The discount as a round price sticker, slapped on at an angle like on a shoebox */
+.card__sticker {
+  position: absolute;
+  top: var(--space-8);
+  left: var(--space-8);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--color-surface); /* white edge keeps it readable on red or orange photos */
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text); /* black on orange: 6.06:1 */
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  transform: rotate(-12deg);
+}
+
+.card__body {
+  flex: 1;
+  padding: var(--space-12) var(--space-4) var(--space-12);
+}
+
+.card__brand {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.card__name {
+  margin-top: 2px;
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+
+.card__prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.card__price {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.card__mrp {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}

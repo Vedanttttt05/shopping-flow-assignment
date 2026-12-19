@@ -21,6 +21,14 @@ export type Totals = {
   amountForFreeDelivery: number // how much more to add for free delivery, or 0
 }
 
+// Discount off the MRP as a whole percentage, rounded down so it never claims
+// more than the real saving: 4,999 on an MRP of 6,999 is 28.6% off -> 28.
+// Multiplying before dividing keeps the maths exact (29/100*100 is 28.999… in JS).
+export function getDiscountPercent(price: number, mrp: number): number {
+  if (price >= mrp) return 0
+  return Math.floor(((mrp - price) * 100) / mrp)
+}
+
 // How much a coupon takes off a subtotal, in whole rupees.
 // Only does the maths: whether the coupon may be used is checkCoupon's job (coupons.ts).
 export function getCouponDiscount(coupon: Coupon, subtotal: number): number {

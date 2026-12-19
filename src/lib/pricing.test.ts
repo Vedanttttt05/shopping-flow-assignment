@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Coupon } from '../data/types'
-import { getTotals } from './pricing'
+import { getDiscountPercent, getTotals } from './pricing'
 
 // Builds a test coupon: only the fields a test cares about need to be given
 function makeCoupon(fields: Partial<Coupon>): Coupon {
@@ -18,6 +18,21 @@ function makeCoupon(fields: Partial<Coupon>): Coupon {
 
 const flat200 = makeCoupon({ type: 'flat', value: 200 })
 const percent15Cap300 = makeCoupon({ type: 'percent', value: 15, maxDiscount: 300 })
+
+describe('getDiscountPercent', () => {
+  it('rounds the percentage down', () => {
+    expect(getDiscountPercent(4999, 6999)).toBe(28) // 28.6%
+    expect(getDiscountPercent(11999, 14999)).toBe(20) // 20.0%
+  })
+
+  it('stays exact where floating-point maths would slip', () => {
+    expect(getDiscountPercent(71, 100)).toBe(29) // 29/100*100 would give 28.999…
+  })
+
+  it('is 0 when there is no discount', () => {
+    expect(getDiscountPercent(3999, 3999)).toBe(0)
+  })
+})
 
 describe('getTotals', () => {
   it('returns all zeros for an empty bag, with no delivery fee', () => {
