@@ -11,3 +11,16 @@ const inrFormatter = new Intl.NumberFormat('en-IN', {
 export function formatINR(amount: number): string {
   return inrFormatter.format(amount)
 }
+
+// Dates are shown in India time, so a coupon ending at 11:59 pm IST
+// shows that day even on a computer set to another time zone
+const shortDateFormatter = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Asia/Kolkata',
+})
+
+// "2026-12-12T23:59:59+05:30" -> "12 Dec"
+export function formatShortDate(isoDate: string): string {
+  return shortDateFormatter.format(new Date(isoDate))
+}

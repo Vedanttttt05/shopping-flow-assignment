@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import type { Coupon } from '../data/types'
+import { checkCoupon, findCouponByCode } from './coupons'
+import { getTotals } from './pricing'
+
+// A fixed "today" so the tests give the same result on any date
+const now = new Date('2026-12-19T12:00:00+05:30')
+
+const save200: Coupon = {
+  code: 'SAVE200',
+  title: '₹200 off',
+  description: 'Flat ₹200 off on orders of ₹1,999 and above',
+  type: 'flat',
+  value: 200,
+  minOrder: 1999,
+  expiry: '2027-06-30T23:59:59+05:30',
+}
+
+const endedOn12Dec: Coupon = {
+  code: 'FESTIVE25',
+  title: '25% off',
+  description: 'Up to ₹1,000 off on orders of ₹2,999 and above',
+  type: 'percent',
+  value: 25,
+  maxDiscount: 1000,
+  minOrder: 2999,
+  expiry: '2026-12-12T23:59:59+05:30',
+}
+
+describe('checkCoupon', () => {
+  it('accepts a coupon when the subtotal is above the minimum', () => {
+    expect(checkCoupon(save200, 2500, now)).toEqual({ valid: true, reason: null })
+  })
+
+  it('accepts a subtotal exactly at the minimum', () => {
+    expect(checkCoupon(save200, 1999, now).valid).toBe(true)
+  })
+
+  it('says how much more to add when below the minimum', () => {
+    expect(checkCoupon(save200, 1759, now)).toEqual({ valid: false, reason: 'Add ₹240 more to unlock' })
+  })
+
+  it('rejects an expired coupon and names the day it ended', () => {
+    expect(checkCoupon(endedOn12Dec, 5000, now)).toEqual({ valid: false, reason: 'Expired on 12 Dec' })
+  })
+
+  it('still accepts a coupon on the evening of its last day', () => {
+    const lastEvening = new Date('2026-12-12T21:00:00+05:30')
+    expect(checkCoupon(endedOn12Dec, 5000, lastEvening).valid).toBe(true)
+  })
+
+  it('reports expiry before the minimum order', () => {
+    expect(checkCoupon(endedOn12Dec, 100, now).reason).toBe('Expired on 12 Dec')
+  })
+
+  it('becomes invalid when a quantity drop takes the subtotal below the minimum', () => {
+    const twoPairs = getTotals([{ price: 1499, mrp: 2299, qty: 2 }], null).subtotal // 2998
+    expect(checkCoupon(save200, twoPairs, now).valid).toBe(true)
+
+    const onePair = getTotals([{ price: 1499, mrp: 2299, qty: 1 }], null).subtotal // 1499
+    expect(checkCoupon(save200, onePair, now)).toEqual({ valid: false, reason: 'Add ₹500 more to unlock' })
+  })
+})
+
+// These use the real coupons in coupons.json
+describe('findCouponByCode', () => {
+  it('asks for a code when the input is empty or only spaces', () => {
+    expect(findCouponByCode('', 5000, now).error).toBe('Enter a coupon code')
+    expect(findCouponByCode('   ', 5000, now).error).toBe('Enter a coupon code')
+  })
+
+  it('rejects a code that does not exist', () => {
+    expect(findCouponByCode('FREESHOES', 5000, now)).toEqual({ coupon: null, error: "This code doesn't exist" })
+  })
+
+  it('finds a code typed in lower case with spaces around it', () => {
+    const result = findCouponByCode('  save200 ', 2500, now)
+    expect(result.error).toBeNull()
+    expect(result.coupon?.code).toBe('SAVE200')
+  })
+
+  it('explains why an existing code is expired', () => {
+    expect(findCouponByCode('festive25', 5000, now)).toEqual({ coupon: null, error: 'Expired on 12 Dec' })
+  })
+
+  it('explains how much more is needed for a high-minimum code', () => {
+    // SNEAKERHEAD needs ₹7,999
+    expect(findCouponByCode('SNEAKERHEAD', 2000, now).error).toBe('Add ₹5,999 more to unlock')
+  })
+})
