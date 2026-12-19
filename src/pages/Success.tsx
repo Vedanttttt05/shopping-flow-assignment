@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { addressLines } from '../lib/address'
 import { formatDateTime, formatDay, formatINR } from '../lib/format'
 import type { Order } from '../lib/order'
+import { useBagStore } from '../store/bagStore'
 import './Success.css'
 
 export function Success() {
@@ -11,6 +12,7 @@ export function Success() {
   // (typed in, bookmarked) there's no order, so there's nothing to show.
   const order = (location.state as { order?: Order } | null)?.order
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const clearBag = useBagStore((state) => state.clear)
 
   // The Pay button that had focus is gone, so start screen readers at the heading
   useEffect(() => {
@@ -98,7 +100,8 @@ export function Success() {
         </ul>
       </section>
 
-      <Link to="/" className="btn btn--dark success__cta">
+      {/* The order is placed, so start the next visit with an empty bag and no coupon */}
+      <Link to="/" className="btn btn--dark success__cta" onClick={clearBag}>
         Continue shopping
       </Link>
     </div>
