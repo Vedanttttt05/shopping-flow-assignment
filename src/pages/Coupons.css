@@ -1,0 +1,53 @@
+.coupons__title {
+  margin-top: var(--space-8);
+  font-size: var(--text-2xl);
+}
+
+.coupons__lede {
+  color: var(--color-muted);
+}
+
+.coupons__section {
+  margin-top: var(--space-32);
+}
+
+.coupons__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+  font-size: var(--text-lg);
+}
+
+/* The number of coupons in a small grey circle */
+.coupons__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.coupons__none {
+  color: var(--color-muted);
+}
+
+.coupons__list {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .coupons__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+  }
+}

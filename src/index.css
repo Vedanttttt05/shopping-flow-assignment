@@ -283,6 +283,24 @@ main {
   cursor: pointer;
 }
 
+/* "Back to bag" at the top of a page */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  margin-left: calc(-1 * var(--space-4)); /* lines the chevron up with the text below */
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 /* While a modal is open, the page behind it shouldn't scroll */
 html:has(dialog[open]) {
   overflow: hidden;

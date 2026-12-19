@@ -1,6 +1,7 @@
 import { coupons } from '../data'
 import type { Coupon } from '../data/types'
 import { formatINR, formatShortDate } from './format'
+import { getCouponDiscount } from './pricing'
 
 // Either the coupon can be used, or there is a reason it can't
 export type CouponCheck = { valid: true; reason: null } | { valid: false; reason: string }
@@ -38,4 +39,27 @@ export function findCouponByCode(code: string, subtotal: number, now: Date): Cod
     return { coupon: null, error: check.reason }
   }
   return { coupon, error: null }
+}
+
+export type AvailableCoupon = { coupon: Coupon; discount: number } // what it would take off this bag
+export type UnavailableCoupon = { coupon: Coupon; reason: string } // e.g. "Add ₹240 more to unlock"
+
+// Sorts every coupon into the two lists on the coupons screen, for a bag with this subtotal.
+// Both lists keep the order of the coupons passed in.
+export function splitCoupons(
+  list: Coupon[],
+  subtotal: number,
+  now: Date,
+): { available: AvailableCoupon[]; unavailable: UnavailableCoupon[] } {
+  const available: AvailableCoupon[] = []
+  const unavailable: UnavailableCoupon[] = []
+  for (const coupon of list) {
+    const check = checkCoupon(coupon, subtotal, now)
+    if (check.valid) {
+      available.push({ coupon, discount: getCouponDiscount(coupon, subtotal) })
+    } else {
+      unavailable.push({ coupon, reason: check.reason })
+    }
+  }
+  return { available, unavailable }
 }

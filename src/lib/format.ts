@@ -24,3 +24,15 @@ const shortDateFormatter = new Intl.DateTimeFormat('en-IN', {
 export function formatShortDate(isoDate: string): string {
   return shortDateFormatter.format(new Date(isoDate))
 }
+
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Kolkata',
+})
+
+// With the year, for dates that may not be this year: "2027-12-31T23:59:59+05:30" -> "31 Dec 2027"
+export function formatDate(isoDate: string): string {
+  return dateFormatter.format(new Date(isoDate))
+}

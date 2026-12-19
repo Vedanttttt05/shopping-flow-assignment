@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BagLine } from '../components/BagLine'
 import { CouponRow } from '../components/CouponRow'
 import { EmptyBag } from '../components/EmptyBag'
@@ -39,9 +39,19 @@ export function Bag() {
   const changeVariant = useBagStore((state) => state.changeVariant)
   const [editing, setEditing] = useState<Line | null>(null) // the line whose picker is open
   const [changedKey, setChangedKey] = useState<string | null>(null) // the line to focus after a change
-  const [toast, setToast] = useState<string | null>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+  // Another page can send a message to show here, e.g. "SAVE200 applied" from the coupons page
+  const passedToast = (location.state as { toast?: string } | null)?.toast ?? null
+  const [toast, setToast] = useState<string | null>(passedToast)
   const hideToast = useCallback(() => setToast(null), [])
   const headingRef = useRef<HTMLHeadingElement>(null)
+
+  // The browser keeps that message in its history entry. Replace the entry without it,
+  // so the toast doesn't show again on a refresh or when coming back to this page.
+  useEffect(() => {
+    if (passedToast) navigate(location.pathname, { replace: true, state: null })
+  }, [passedToast, location.pathname, navigate])
 
   const lines = withProducts(items)
 

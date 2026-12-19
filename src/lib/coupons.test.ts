@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Coupon } from '../data/types'
-import { checkCoupon, findCouponByCode } from './coupons'
+import { checkCoupon, findCouponByCode, splitCoupons } from './coupons'
 import { getTotals } from './pricing'
 
 // A fixed "today" so the tests give the same result on any date
@@ -86,5 +86,41 @@ describe('findCouponByCode', () => {
   it('explains how much more is needed for a high-minimum code', () => {
     // SNEAKERHEAD needs ₹7,999
     expect(findCouponByCode('SNEAKERHEAD', 2000, now).error).toBe('Add ₹5,999 more to unlock')
+  })
+})
+
+describe('splitCoupons', () => {
+  const drop15: Coupon = {
+    code: 'DROP15',
+    title: '15% off',
+    description: 'Up to ₹300 off on orders of ₹1,499 and above',
+    type: 'percent',
+    value: 15,
+    maxDiscount: 300,
+    minOrder: 1499,
+    expiry: '2027-06-30T23:59:59+05:30',
+  }
+
+  it('lists usable coupons with what each takes off this bag', () => {
+    const { available, unavailable } = splitCoupons([save200, drop15], 2500, now)
+    expect(available).toEqual([
+      { coupon: save200, discount: 200 },
+      { coupon: drop15, discount: 300 }, // 15% of 2,500 is 375, capped at 300
+    ])
+    expect(unavailable).toEqual([])
+  })
+
+  it('gives the reason for each coupon that cannot be used', () => {
+    const { available, unavailable } = splitCoupons([save200, drop15, endedOn12Dec], 1759, now)
+    expect(available.map((choice) => choice.coupon.code)).toEqual(['DROP15'])
+    expect(unavailable).toEqual([
+      { coupon: save200, reason: 'Add ₹240 more to unlock' },
+      { coupon: endedOn12Dec, reason: 'Expired on 12 Dec' },
+    ])
+  })
+
+  it('puts every coupon in exactly one list', () => {
+    const { available, unavailable } = splitCoupons([save200, drop15, endedOn12Dec], 2000, now)
+    expect(available.length + unavailable.length).toBe(3)
   })
 })
