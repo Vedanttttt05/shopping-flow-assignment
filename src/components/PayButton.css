@@ -1,5 +1,8 @@
 .pay-button {
-  flex-shrink: 0;
+  /* Fills the space beside the amount, or the whole row when a long label
+     ("Place order · ₹4,299") wraps it below; capped so tablets don't get a huge button */
+  flex: 1 0 auto;
+  max-width: 360px;
 }
 
 .pay-button[aria-disabled='true'] {
@@ -18,6 +21,7 @@
   /* Wide screens: the full width of the summary column */
   .pay-button {
     width: 100%;
+    max-width: none;
     min-height: 52px;
   }
 

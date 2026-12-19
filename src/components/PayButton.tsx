@@ -12,8 +12,8 @@ type Props = {
 // The Pay button and one line of status beside it: the reason it's not ready yet,
 // or the progress of the payment
 export function PayButton({ amount, cashOnDelivery, problem, processing, onPay }: Props) {
-  // Cash on delivery isn't paid now, so "Pay ₹X" would be wrong there
-  const label = cashOnDelivery ? 'Place order' : `Pay ${formatINR(amount)}`
+  // Cash on delivery isn't paid now, so "Pay ₹X" would be wrong there; the amount still shows
+  const label = cashOnDelivery ? `Place order · ${formatINR(amount)}` : `Pay ${formatINR(amount)}`
 
   let status = problem
   if (processing) status = cashOnDelivery ? 'Placing your order…' : 'Processing your payment. Keep this page open.'
