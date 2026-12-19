@@ -1,18 +1,34 @@
 import { useEffect, useRef } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { addressLines } from '../lib/address'
 import { formatDateTime, formatDay, formatINR } from '../lib/format'
 import type { Order } from '../lib/order'
 import { useBagStore } from '../store/bagStore'
 import './Success.css'
 
+type SuccessState = { order?: Order; bagCleared?: boolean } | null
+
 export function Success() {
   const location = useLocation()
+  const navigate = useNavigate()
   // The order arrives with the navigation from checkout. Opened any other way
   // (typed in, bookmarked) there's no order, so there's nothing to show.
-  const order = (location.state as { order?: Order } | null)?.order
+  const state = location.state as SuccessState
+  const order = state?.order
+  const bagCleared = state?.bagCleared ?? false
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const clearBag = useBagStore((state) => state.clear)
+  const clearBag = useBagStore((store) => store.clear)
+
+  // The payment went through, so empty the bag and coupon. It's done here, not in
+  // checkout, because an empty bag there triggers checkout's redirect to /bag.
+  // The note saved in this history entry makes it happen once: coming Back here
+  // later must not empty a bag the shopper has filled again since.
+  useEffect(() => {
+    if (order && !bagCleared) {
+      clearBag()
+      navigate(location.pathname, { replace: true, state: { order, bagCleared: true } })
+    }
+  }, [order, bagCleared, clearBag, navigate, location.pathname])
 
   // The Pay button that had focus is gone, so start screen readers at the heading
   useEffect(() => {
@@ -100,8 +116,7 @@ export function Success() {
         </ul>
       </section>
 
-      {/* The order is placed, so start the next visit with an empty bag and no coupon */}
-      <Link to="/" className="btn btn--dark success__cta" onClick={clearBag}>
+      <Link to="/" className="btn btn--dark success__cta">
         Continue shopping
       </Link>
     </div>
