@@ -17,7 +17,8 @@ export function PriceBreakdown({ totals }: Props) {
 
   return (
     <section className="breakdown" aria-labelledby="price-details">
-      <h2 id="price-details" className="breakdown__title">
+      {/* tabIndex={-1}: the bag's "View price details" button can move focus here */}
+      <h2 id="price-details" className="breakdown__title" tabIndex={-1}>
         Price details
       </h2>
 

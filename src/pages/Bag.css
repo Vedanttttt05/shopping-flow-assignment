@@ -30,6 +30,89 @@
   margin-top: var(--space-24);
 }
 
+/* ---------- Phones and tablets: a checkout bar above the footer ---------- */
+.bag--filled {
+  --checkout-bar-height: 72px;
+  /* Room at the end of the page so the bar never hides the last of the content */
+  padding-bottom: var(--checkout-bar-height);
+  /* Toasts on this page sit above the bar, not behind it */
+  --toast-offset: calc(var(--footer-height) + var(--checkout-bar-height));
+}
+
+.bag__cta {
+  display: none; /* the bar has this link on small screens */
+}
+
+.checkout-bar {
+  position: fixed;
+  right: 0;
+  bottom: var(--footer-height); /* sits on top of the sticky footer */
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  height: var(--checkout-bar-height);
+  padding-inline: var(--gutter);
+  border-top: var(--border);
+  background: var(--color-surface);
+}
+
+/* The amount and its hint form one button that jumps to the breakdown */
+.checkout-bar__total {
+  display: grid;
+  justify-items: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.checkout-bar__amount {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.checkout-bar__hint {
+  color: var(--color-accent-strong);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Wide screens: lines on the left, a summary column on the right ---------- */
+@media (min-width: 900px) {
+  .bag--filled {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: var(--space-32);
+    padding-bottom: 0;
+    --toast-offset: var(--footer-height);
+  }
+
+  .bag__summary {
+    position: sticky; /* stays in view while a long bag scrolls past */
+    top: var(--space-24);
+    margin-top: 0;
+  }
+
+  .bag__cta {
+    display: inline-flex;
+  }
+
+  .checkout-bar {
+    display: none;
+  }
+}
+
 /* ---------- Empty bag ---------- */
 .bag-empty {
   display: grid;

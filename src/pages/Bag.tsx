@@ -9,6 +9,7 @@ import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
 import { findProduct } from '../data'
 import type { Product } from '../data/types'
+import { formatINR } from '../lib/format'
 import { selectItemCount, useBagStore, useBagTotals, useCouponRecheck, type BagItem } from '../store/bagStore'
 import './Bag.css'
 
@@ -53,6 +54,13 @@ export function Bag() {
     headingRef.current?.focus()
   }
 
+  // Jumps to the price breakdown and moves keyboard focus there too
+  function showPriceDetails() {
+    const heading = document.getElementById('price-details')
+    heading?.scrollIntoView({ block: 'start' })
+    heading?.focus({ preventScroll: true }) // already scrolled, don't scroll again
+  }
+
   function updateVariant({ item }: Line, variant: string) {
     changeVariant(item.productId, item.variant, variant)
     setChangedKey(lineKey(item.productId, variant))
@@ -64,41 +72,61 @@ export function Bag() {
     }
   }
 
+  const isEmpty = lines.length === 0
+
   return (
-    <div className="bag">
-      {lines.length === 0 ? (
+    <div className={isEmpty ? 'bag' : 'bag bag--filled'}>
+      {isEmpty ? (
         <EmptyBag headingRef={headingRef} />
       ) : (
         <>
-          <div className="bag__head">
-            {/* tabIndex={-1}: can be focused from code, but isn't a Tab stop */}
-            <h1 className="bag__title" ref={headingRef} tabIndex={-1}>
-              Your bag
-            </h1>
-            <p className="bag__count">
-              {itemCount} {itemCount === 1 ? 'item' : 'items'}
-            </p>
+          <div className="bag__main">
+            <div className="bag__head">
+              {/* tabIndex={-1}: can be focused from code, but isn't a Tab stop */}
+              <h1 className="bag__title" ref={headingRef} tabIndex={-1}>
+                Your bag
+              </h1>
+              <p className="bag__count">
+                {itemCount} {itemCount === 1 ? 'item' : 'items'}
+              </p>
+            </div>
+
+            <ul className="bag__lines" role="list">
+              {lines.map((line) => {
+                const key = lineKey(line.item.productId, line.item.variant)
+                return (
+                  <BagLine
+                    key={key}
+                    item={line.item}
+                    product={line.product}
+                    focusChange={key === changedKey}
+                    onChangeVariant={() => setEditing(line)}
+                    onRemove={() => removeLine(line)}
+                  />
+                )
+              })}
+            </ul>
           </div>
 
-          <ul className="bag__lines" role="list">
-            {lines.map((line) => {
-              const key = lineKey(line.item.productId, line.item.variant)
-              return (
-                <BagLine
-                  key={key}
-                  item={line.item}
-                  product={line.product}
-                  focusChange={key === changedKey}
-                  onChangeVariant={() => setEditing(line)}
-                  onRemove={() => removeLine(line)}
-                />
-              )
-            })}
-          </ul>
-
-          <div className="bag__summary">
+          {/* Below the lines on phones; a column on the right on wide screens */}
+          <aside className="bag__summary" aria-label="Order summary">
             <CouponRow discount={totals.couponDiscount} />
             <PriceBreakdown totals={totals} />
+            {/* Wide screens only: phones get the same link in the bar below */}
+            <Link to="/checkout" className="btn btn--accent btn--block bag__cta">
+              Proceed to checkout
+            </Link>
+          </aside>
+
+          {/* Phones only: stays on screen just above the footer */}
+          <div className="checkout-bar">
+            <button type="button" className="checkout-bar__total" onClick={showPriceDetails}>
+              <span className="checkout-bar__amount">{formatINR(totals.payable)}</span>
+              <span className="checkout-bar__hint">View price details</span>
+            </button>
+            <Link to="/checkout" className="btn btn--accent">
+              Proceed to checkout
+            </Link>
           </div>
         </>
       )}

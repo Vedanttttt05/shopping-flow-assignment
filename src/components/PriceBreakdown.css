@@ -8,6 +8,7 @@
 .breakdown__title {
   margin-bottom: var(--space-12);
   font-size: var(--text-lg);
+  scroll-margin-top: var(--space-32); /* when jumped to, shows the top of the panel too */
 }
 
 .breakdown__rows {
