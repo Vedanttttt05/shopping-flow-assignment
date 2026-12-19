@@ -16,8 +16,8 @@
   /* Darker orange for orange text, links and the focus ring:
      4.63:1 on the off-white background, 5.18:1 on white */
   --color-accent-strong: #c2410c;
-  --color-success: #15803d; /* 5.02:1 on white, 4.49:1 on the off-white background */
-  --color-error: #d93025;
+  --color-success: #157a3a; /* 4.84:1 on the off-white background, 5.42:1 on white */
+  --color-error: #c5221f; /* 5.18:1 on the off-white background, 5.80:1 on white */
 
   /* Fonts */
   --font-heading: 'Space Grotesk', system-ui, sans-serif; /* headings and prices */
