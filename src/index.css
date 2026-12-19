@@ -347,6 +347,11 @@ main {
   position: relative;
 }
 
+/* Room on the right so typed text never runs under the suffix */
+.field__control--suffix .input {
+  padding-right: 120px;
+}
+
 .field__suffix {
   position: absolute;
   top: 50%;

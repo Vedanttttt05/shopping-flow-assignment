@@ -52,6 +52,16 @@ export function detectCardType(cardNumber: string): CardType {
   return 'unknown'
 }
 
+// Keeps only digits (at most 4) and puts the slash in once a third digit is typed:
+// "1" -> "1", "12" -> "12", "123" -> "12/3", "1228" -> "12/28".
+// Adding the slash only after the 3rd digit means Backspace can delete it:
+// adding it after the 2nd ("12" -> "12/") would put it straight back.
+export function formatExpiry(input: string): string {
+  const digits = input.replace(/\D/g, '').slice(0, 4)
+  if (digits.length <= 2) return digits
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`
+}
+
 // Expiry as "MM/YY". A card works until the end of its expiry month.
 // `now` can be passed in so tests can choose the date.
 export function isValidExpiry(value: string, now: Date = new Date()): boolean {

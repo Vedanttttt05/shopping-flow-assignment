@@ -1,6 +1,16 @@
 import { useState } from 'react'
 import { formatINR } from '../lib/format'
-import { UPI_APPS, upiIdError, type PaymentDetails, type PaymentMethod, type UpiChoice } from '../lib/payment'
+import {
+  UPI_APPS,
+  upiIdError,
+  validateCard,
+  type CardDetails,
+  type CardField,
+  type PaymentDetails,
+  type PaymentMethod,
+  type UpiChoice,
+} from '../lib/payment'
+import { detectCardType, formatCardNumber, formatExpiry } from '../lib/validators'
 import { TextField } from './TextField'
 import './PaymentSection.css'
 
@@ -13,6 +23,7 @@ type Props = {
 
 const METHODS: { value: PaymentMethod; name: string; note: string }[] = [
   { value: 'upi', name: 'UPI', note: 'Google Pay, PhonePe, Paytm or any UPI ID' },
+  { value: 'card', name: 'Credit or debit card', note: 'Visa, Mastercard and RuPay' },
 ]
 
 // One radio per method (arrow keys move between them). The chosen method's
@@ -44,9 +55,12 @@ export function PaymentSection({ details, onChange, payable, disabled = false }:
               </span>
             </label>
 
-            {details.method === 'upi' && method.value === 'upi' && (
+            {details.method === method.value && (
               <div className="method__panel">
-                <UpiPanel details={details} onChange={onChange} payable={payable} />
+                {method.value === 'upi' && <UpiPanel details={details} onChange={onChange} payable={payable} />}
+                {method.value === 'card' && (
+                  <CardPanel card={details.card} onChange={(card) => onChange({ card: { ...details.card, ...card } })} />
+                )}
               </div>
             )}
           </div>
@@ -101,6 +115,82 @@ function UpiPanel({ details, onChange, payable }: Omit<Props, 'disabled'>) {
           You'll get a request in {details.upiChoice} to approve {formatINR(payable)}.
         </p>
       )}
+    </>
+  )
+}
+
+type CardPanelProps = {
+  card: CardDetails
+  onChange: (changes: Partial<CardDetails>) => void
+}
+
+function CardPanel({ card, onChange }: CardPanelProps) {
+  const [touched, setTouched] = useState<Partial<Record<CardField, boolean>>>({})
+  const errors = validateCard(card)
+  const network = detectCardType(card.number)
+
+  function touch(field: CardField) {
+    setTouched((previous) => ({ ...previous, [field]: true }))
+  }
+
+  // A field's error shows once the shopper has left it
+  function errorFor(field: CardField) {
+    return touched[field] ? errors[field] : undefined
+  }
+
+  return (
+    <>
+      <TextField
+        id="card-number"
+        label="Card number"
+        inputMode="numeric"
+        autoComplete="cc-number"
+        maxLength={19} // 16 digits and 3 spaces
+        placeholder="1234 5678 9012 3456"
+        value={card.number}
+        onChange={(value) => onChange({ number: formatCardNumber(value) })}
+        onBlur={() => touch('number')}
+        error={errorFor('number')}
+        // The badge inside the field is visual; the hint tells screen readers the same thing
+        hint={network === 'unknown' ? 'Visa, Mastercard or RuPay' : `${network} card`}
+        suffix={network !== 'unknown' && <span className="card-network">{network}</span>}
+      />
+      <div className="card-pair">
+        <TextField
+          id="card-expiry"
+          label="Expiry"
+          inputMode="numeric"
+          autoComplete="cc-exp"
+          maxLength={5}
+          placeholder="MM/YY"
+          value={card.expiry}
+          onChange={(value) => onChange({ expiry: formatExpiry(value) })}
+          onBlur={() => touch('expiry')}
+          error={errorFor('expiry')}
+        />
+        <TextField
+          id="card-cvv"
+          label="CVV"
+          type="password" // shown as dots, like a PIN
+          inputMode="numeric"
+          autoComplete="cc-csc"
+          maxLength={3}
+          value={card.cvv}
+          onChange={(value) => onChange({ cvv: value.replace(/\D/g, '') })}
+          onBlur={() => touch('cvv')}
+          error={errorFor('cvv')}
+          hint="3 digits on the back"
+        />
+      </div>
+      <TextField
+        id="card-name"
+        label="Name on card"
+        autoComplete="cc-name"
+        value={card.name}
+        onChange={(value) => onChange({ name: value })}
+        onBlur={() => touch('name')}
+        error={errorFor('name')}
+      />
     </>
   )
 }

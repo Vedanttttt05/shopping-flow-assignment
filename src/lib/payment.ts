@@ -1,24 +1,36 @@
-import { isValidUpi } from './validators'
+import { detectCardType, isValidCardNumber, isValidCvv, isValidExpiry, isValidName, isValidUpi } from './validators'
 
-export type PaymentMethod = 'upi'
+export type PaymentMethod = 'upi' | 'card'
 
 export const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm'] as const
 export type UpiApp = (typeof UPI_APPS)[number] // 'Google Pay' | 'PhonePe' | 'Paytm'
 // One of the quick picks, or 'id' to type a UPI ID instead
 export type UpiChoice = UpiApp | 'id'
 
+export type CardDetails = {
+  number: string // as shown, e.g. "4111 1111 1111 1111"
+  expiry: string // "MM/YY"
+  cvv: string
+  name: string
+}
+export type CardField = keyof CardDetails
+export type CardErrors = Partial<Record<CardField, string>> // only fields with a problem
+
 // Everything the payment section has collected. It lives only in the checkout
-// page's state and is never saved, so nothing typed here outlives the page.
+// page's state and is never saved, so nothing typed here (card details
+// included) outlives the page.
 export type PaymentDetails = {
   method: PaymentMethod | null
   upiChoice: UpiChoice | null
   upiId: string
+  card: CardDetails
 }
 
 export const EMPTY_PAYMENT: PaymentDetails = {
   method: null,
   upiChoice: null,
   upiId: '',
+  card: { number: '', expiry: '', cvv: '', name: '' },
 }
 
 // The message for the UPI ID field, or null when it's fine
@@ -28,15 +40,45 @@ export function upiIdError(upiId: string): string | null {
   return null
 }
 
+// One message per card field that needs fixing; an empty object means the card is complete.
+// `now` decides whether the expiry has passed; tests pass a fixed date.
+export function validateCard(card: CardDetails, now: Date = new Date()): CardErrors {
+  const errors: CardErrors = {}
+
+  const digits = card.number.replace(/ /g, '')
+  if (digits === '') errors.number = 'Enter the card number'
+  else if (digits.length < 16) errors.number = 'Enter all 16 digits'
+  else if (!isValidCardNumber(digits)) errors.number = 'Check the number: a digit may be wrong'
+  else if (detectCardType(digits) === 'unknown') errors.number = 'We accept Visa, Mastercard and RuPay'
+
+  const month = Number(card.expiry.slice(0, 2))
+  if (card.expiry === '') errors.expiry = 'Enter the expiry date'
+  else if (!/^\d{2}\/\d{2}$/.test(card.expiry)) errors.expiry = 'Enter the expiry as MM/YY'
+  else if (month < 1 || month > 12) errors.expiry = 'Enter a month from 01 to 12'
+  else if (!isValidExpiry(card.expiry, now)) errors.expiry = 'This card has expired'
+
+  if (card.cvv === '') errors.cvv = 'Enter the CVV'
+  else if (!isValidCvv(card.cvv)) errors.cvv = 'Enter the 3-digit CVV'
+
+  if (card.name.trim() === '') errors.name = 'Enter the name on the card'
+  else if (card.name.trim().length < 2) errors.name = 'Enter the full name'
+  else if (!isValidName(card.name)) errors.name = 'Use letters only'
+
+  return errors
+}
+
 // Why the shopper can't pay yet (shown beside the Pay button),
 // or null when the chosen method has everything it needs
-export function getPaymentProblem(details: PaymentDetails): string | null {
+export function getPaymentProblem(details: PaymentDetails, now: Date = new Date()): string | null {
   switch (details.method) {
     case null:
       return 'Choose a payment method'
     case 'upi':
       if (details.upiChoice === null) return 'Choose a UPI app or enter your UPI ID'
       if (details.upiChoice === 'id' && upiIdError(details.upiId)) return 'Enter a valid UPI ID'
+      return null
+    case 'card':
+      if (Object.keys(validateCard(details.card, now)).length > 0) return 'Complete your card details'
       return null
   }
 }

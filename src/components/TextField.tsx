@@ -48,7 +48,7 @@ export function TextField({
       <label htmlFor={id} className="field__label">
         {label}
       </label>
-      <div className="field__control">
+      <div className={suffix ? 'field__control field__control--suffix' : 'field__control'}>
         <input
           ref={inputRef}
           id={id}
@@ -65,7 +65,12 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
         />
-        {suffix && <span className="field__suffix">{suffix}</span>}
+        {/* Visual only: anything a screen reader needs from it goes in the hint */}
+        {suffix && (
+          <span className="field__suffix" aria-hidden="true">
+            {suffix}
+          </span>
+        )}
       </div>
       {error ? (
         <p id={`${id}-error`} className="field__error">

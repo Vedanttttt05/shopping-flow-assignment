@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   detectCardType,
   formatCardNumber,
+  formatExpiry,
   isValidCardNumber,
   isValidCvv,
   isValidExpiry,
@@ -158,6 +159,26 @@ describe('isValidName', () => {
     for (const name of ['', '   ', 'A', 'J0hn', '..', '-Aarav']) {
       expect(isValidName(name), name).toBe(false)
     }
+  })
+})
+
+describe('formatExpiry', () => {
+  it('adds the slash once the year starts', () => {
+    expect(formatExpiry('1')).toBe('1')
+    expect(formatExpiry('12')).toBe('12')
+    expect(formatExpiry('123')).toBe('12/3')
+    expect(formatExpiry('1228')).toBe('12/28')
+  })
+
+  it('lets Backspace remove the slash', () => {
+    // Deleting the "3" from "12/3" leaves "12/", which should become "12"
+    expect(formatExpiry('12/')).toBe('12')
+  })
+
+  it('keeps an already formatted value and drops anything extra', () => {
+    expect(formatExpiry('12/28')).toBe('12/28')
+    expect(formatExpiry('12/2899')).toBe('12/28')
+    expect(formatExpiry('ab1-2')).toBe('12')
   })
 })
 
