@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { BagLine } from '../components/BagLine'
+import { CouponRow } from '../components/CouponRow'
 import { PriceBreakdown } from '../components/PriceBreakdown'
 import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
@@ -87,6 +88,7 @@ export function Bag() {
       </ul>
 
       <div className="bag__summary">
+        <CouponRow discount={totals.couponDiscount} />
         <PriceBreakdown totals={totals} />
       </div>
 

@@ -1,0 +1,70 @@
+/* One white row: icon | text | action */
+.coupon__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.coupon__row--link {
+  padding-right: var(--space-16);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .coupon__row--link:hover {
+    border-color: var(--color-text);
+  }
+}
+
+.coupon__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.coupon__label,
+.coupon__code {
+  font-weight: 600;
+}
+
+.coupon__code {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.coupon__saving {
+  color: var(--color-success);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Why a coupon was taken off: a note with a dismiss button */
+/* A margin, not a gap on the parent: the live region around it is always
+   there, even when empty, and a gap would leave space for it */
+.coupon__message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.coupon__message p {
+  flex: 1;
+}
+
+.coupon__message .icon-btn {
+  color: var(--color-text);
+}
