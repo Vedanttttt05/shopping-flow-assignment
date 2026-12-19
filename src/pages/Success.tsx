@@ -28,7 +28,8 @@ export function Success() {
       <div className="success__head">
         <svg className="success-mark" viewBox="0 0 52 52" aria-hidden="true">
           <circle className="success-mark__circle" cx="26" cy="26" r="25" />
-          <path className="success-mark__check" d="M15 27l7 7 15-15" />
+          {/* pathLength="1" lets the CSS treat the tick's length as 1, to draw it in */}
+          <path className="success-mark__check" d="M15 27l7 7 15-15" pathLength="1" />
         </svg>
         <h1 ref={headingRef} tabIndex={-1} className="success__title">
           {order.cashOnDelivery ? 'Order placed' : 'Payment successful'}

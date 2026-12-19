@@ -23,6 +23,10 @@
 
 .success-mark__circle {
   fill: var(--color-success);
+  transform-box: fill-box; /* scale from the circle's own centre */
+  transform-origin: center;
+  /* both: stay hidden before it starts and finished after it ends */
+  animation: mark-pop var(--duration-base) var(--ease) both;
 }
 
 .success-mark__check {
@@ -31,6 +35,32 @@
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  /* One dash as long as the whole tick (its length is 1, see pathLength),
+     so sliding the dash along by 1 hides it and sliding it back draws it */
+  stroke-dasharray: 1;
+  animation: mark-draw var(--duration-base) var(--ease) var(--duration-fast) both; /* starts as the circle lands */
+}
+
+/* Only the start is given: each animation ends at the styles above */
+@keyframes mark-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes mark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* No motion wanted: show the finished tick straight away */
+@media (prefers-reduced-motion: reduce) {
+  .success-mark__circle,
+  .success-mark__check {
+    animation: none;
+  }
 }
 
 .success__title {
