@@ -20,7 +20,7 @@ const LACES = 'soledrop-flat-laces' // ₹199 (MRP ₹299)
 const bag = () => useBagStore.getState()
 
 beforeEach(() => {
-  useBagStore.setState({ items: [], appliedCouponCode: null, couponMessage: null })
+  useBagStore.setState({ items: [], appliedCouponCode: null, couponMessage: null, limitMessage: null })
   // Coupons depend on today's date, so every test runs on a fixed "today"
   vi.setSystemTime(new Date('2026-12-19T12:00:00+05:30'))
 })
@@ -54,9 +54,13 @@ describe('add', () => {
     expect(bag().items).toEqual([])
   })
 
-  it('stops at the maximum quantity of 10', () => {
-    for (let i = 0; i < 12; i++) bag().add(CANVAS_HI, 'UK 8')
+  it('stops at the maximum quantity of 10 and says so', () => {
+    for (let i = 0; i < 10; i++) bag().add(CANVAS_HI, 'UK 8')
+    expect(bag().limitMessage).toBeNull() // reaching exactly 10 is fine
+
+    bag().add(CANVAS_HI, 'UK 8')
     expect(bag().items[0].qty).toBe(10)
+    expect(bag().limitMessage).toBe('Max 10 per item')
   })
 })
 
@@ -83,6 +87,21 @@ describe('setQty', () => {
     bag().setQty(CANVAS_HI, 'UK 8', 25)
     expect(bag().items[0].qty).toBe(10)
   })
+
+  it('says "Max 10 per item" when asked for more, and clears it on the next change', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 11)
+    expect(bag().limitMessage).toBe('Max 10 per item')
+    bag().setQty(CANVAS_HI, 'UK 8', 4)
+    expect(bag().limitMessage).toBeNull()
+  })
+
+  it('lets the UI dismiss the limit message', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 11)
+    bag().clearLimitMessage()
+    expect(bag().limitMessage).toBeNull()
+  })
 })
 
 describe('changeVariant', () => {
@@ -104,13 +123,24 @@ describe('changeVariant', () => {
     expect(bag().items).toEqual([{ productId: CANVAS_HI, variant: 'UK 9', qty: 3 }])
   })
 
-  it('caps a merged quantity at 10', () => {
+  it('caps a merged quantity at 10 and says so', () => {
     bag().add(CANVAS_HI, 'UK 8')
     bag().setQty(CANVAS_HI, 'UK 8', 7)
     bag().add(CANVAS_HI, 'UK 9')
     bag().setQty(CANVAS_HI, 'UK 9', 6)
     bag().changeVariant(CANVAS_HI, 'UK 8', 'UK 9')
     expect(bag().items).toEqual([{ productId: CANVAS_HI, variant: 'UK 9', qty: 10 }])
+    expect(bag().limitMessage).toBe('Max 10 per item')
+  })
+
+  it('merges to exactly 10 without a message', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 7)
+    bag().add(CANVAS_HI, 'UK 9')
+    bag().setQty(CANVAS_HI, 'UK 9', 3)
+    bag().changeVariant(CANVAS_HI, 'UK 8', 'UK 9')
+    expect(bag().items[0].qty).toBe(10)
+    expect(bag().limitMessage).toBeNull()
   })
 
   it('ignores a change to an out-of-stock size', () => {

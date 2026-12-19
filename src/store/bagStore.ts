@@ -9,6 +9,7 @@ import { getTotals, type PricedItem, type Totals } from '../lib/pricing'
 
 export const MIN_QTY = 1
 export const MAX_QTY = 10
+export const LIMIT_MESSAGE = `Max ${MAX_QTY} per item`
 
 // One line in the bag. A line is identified by product + variant,
 // so the same shoe in two sizes is two lines. Prices are not stored here:
@@ -24,6 +25,8 @@ export type BagState = {
   appliedCouponCode: string | null
   // Set when a bag change removes the coupon, for the UI to show; not saved
   couponMessage: string | null
+  // Set when an action asked for more than MAX_QTY of one line; not saved
+  limitMessage: string | null
   add: (productId: string, variant: string) => void
   remove: (productId: string, variant: string) => void
   setQty: (productId: string, variant: string, qty: number) => void
@@ -32,6 +35,7 @@ export type BagState = {
   removeCoupon: () => void
   recheckCoupon: () => void
   clearCouponMessage: () => void
+  clearLimitMessage: () => void
   clear: () => void
 }
 
@@ -94,16 +98,22 @@ export const useBagStore = create<BagState>()(
   persist(
     (set, get) => {
       // Every action that changes the items goes through here,
-      // so rules about the whole bag live in one place.
-      // Rule: if the new bag no longer qualifies for the applied coupon, remove it.
-      function setItems(items: BagItem[]) {
-        set({ items, ...couponChangesFor(items, get().appliedCouponCode) })
+      // so rules about the whole bag live in one place:
+      // - hitLimit: the action asked for more than MAX_QTY, so say so (otherwise clear the message)
+      // - if the new bag no longer qualifies for the applied coupon, remove it
+      function setItems(items: BagItem[], hitLimit = false) {
+        set({
+          items,
+          limitMessage: hitLimit ? LIMIT_MESSAGE : null,
+          ...couponChangesFor(items, get().appliedCouponCode),
+        })
       }
 
       return {
         items: [],
         appliedCouponCode: null,
         couponMessage: null,
+        limitMessage: null,
 
         // Adds one. If this product + variant is already in the bag, its quantity goes up instead.
         add: (productId, variant) => {
@@ -111,7 +121,11 @@ export const useBagStore = create<BagState>()(
           const items = get().items
           const existing = items.find((item) => isSameLine(item, productId, variant))
           if (existing) {
-            setItems(items.map((item) => (item === existing ? { ...item, qty: clampQty(item.qty + 1) } : item)))
+            const wanted = existing.qty + 1
+            setItems(
+              items.map((item) => (item === existing ? { ...item, qty: clampQty(wanted) } : item)),
+              wanted > MAX_QTY,
+            )
           } else {
             setItems([...items, { productId, variant, qty: 1 }])
           }
@@ -124,6 +138,7 @@ export const useBagStore = create<BagState>()(
         setQty: (productId, variant, qty) => {
           setItems(
             get().items.map((item) => (isSameLine(item, productId, variant) ? { ...item, qty: clampQty(qty) } : item)),
+            qty > MAX_QTY,
           )
         },
 
@@ -137,10 +152,12 @@ export const useBagStore = create<BagState>()(
           const existing = items.find((item) => isSameLine(item, productId, toVariant))
           if (existing) {
             // That variant is already in the bag: merge the quantities into it and drop the old line
+            const wanted = existing.qty + moving.qty
             setItems(
               items
                 .filter((item) => item !== moving)
-                .map((item) => (item === existing ? { ...item, qty: clampQty(item.qty + moving.qty) } : item)),
+                .map((item) => (item === existing ? { ...item, qty: clampQty(wanted) } : item)),
+              wanted > MAX_QTY,
             )
           } else {
             // Otherwise relabel the line, keeping its place in the bag
@@ -167,12 +184,13 @@ export const useBagStore = create<BagState>()(
           set(couponChangesFor(items, appliedCouponCode))
         },
 
-        // For the UI to dismiss the message once shown
+        // For the UI to dismiss a message once shown
         clearCouponMessage: () => set({ couponMessage: null }),
+        clearLimitMessage: () => set({ limitMessage: null }),
 
         // Empties the bag, e.g. after an order is placed. Goes around setItems
         // on purpose: emptying the bag after an order isn't worth a coupon warning.
-        clear: () => set({ items: [], appliedCouponCode: null, couponMessage: null }),
+        clear: () => set({ items: [], appliedCouponCode: null, couponMessage: null, limitMessage: null }),
       }
     },
     {
