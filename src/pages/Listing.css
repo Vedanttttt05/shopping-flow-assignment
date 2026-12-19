@@ -117,6 +117,64 @@
   list-style: none;
 }
 
+/* ---------- Loading placeholders ---------- */
+.skeleton__block {
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton__image {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-card);
+}
+
+.skeleton__line {
+  width: 80%;
+  height: 14px;
+  margin-top: var(--space-12);
+}
+
+.skeleton__line--short {
+  width: 40%;
+}
+
+.skeleton__line--price {
+  width: 55%;
+  height: 18px;
+}
+
+.skeleton__button {
+  height: 44px;
+  margin-top: var(--space-16);
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- No results ---------- */
+.listing__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-12);
+  padding-block: var(--space-32) var(--space-48);
+}
+
+.listing__empty-title {
+  font-size: var(--text-2xl);
+}
+
+.listing__empty-text {
+  color: var(--color-muted);
+}
+
+.listing__empty .btn {
+  margin-top: var(--space-12);
+}
+
 @media (min-width: 720px) {
   .listing__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

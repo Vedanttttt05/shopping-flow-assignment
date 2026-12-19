@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductCard } from '../components/ProductCard'
 import { Toast } from '../components/Toast'
 import { VariantPicker } from '../components/VariantPicker'
@@ -17,13 +17,24 @@ const SORT_LABELS: Record<SortOption, string> = {
   discount: 'Biggest discount',
 }
 
+// The mock data is ready at once; this short pause stands in for a network
+// request, so the loading state can be seen and reviewed
+const FAKE_LOAD_MS = 600
+
 export function Listing() {
+  const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState<Category | null>(null) // null = All
   const [size, setSize] = useState<string | null>(null) // null = any size
   const [sort, setSort] = useState<SortOption>('featured')
   const [picking, setPicking] = useState<Product | null>(null) // the product whose picker is open
   const [toast, setToast] = useState<string | null>(null)
   const add = useBagStore((state) => state.add)
+  const chipsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), FAKE_LOAD_MS)
+    return () => clearTimeout(timer) // don't update the page if the shopper has already left it
+  }, [])
 
   // useCallback keeps the same function between renders, so the toast's timer isn't restarted
   const hideToast = useCallback(() => setToast(null), [])
@@ -39,6 +50,38 @@ export function Listing() {
     clearLimitMessage()
   }
 
+  function resetFilters() {
+    setCategory(null)
+    setSize(null)
+    // The reset button disappears with the empty state, so move focus somewhere sensible
+    chipsRef.current?.querySelector('button')?.focus()
+  }
+
+  let results: ReactNode
+  if (loading) {
+    results = <SkeletonGrid />
+  } else if (visible.length === 0) {
+    results = (
+      <div className="listing__empty">
+        <h2 className="listing__empty-title">Nothing matches these filters</h2>
+        <p className="listing__empty-text">Try another category or size.</p>
+        <button type="button" className="btn btn--dark" onClick={resetFilters}>
+          Reset filters
+        </button>
+      </div>
+    )
+  } else {
+    results = (
+      <ul className="listing__grid" role="list">
+        {visible.map((product) => (
+          <li key={product.id}>
+            <ProductCard product={product} onAdd={setPicking} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
   return (
     <div className="listing">
       <header className="listing__intro">
@@ -48,7 +91,7 @@ export function Listing() {
 
       <div className="listing__controls">
         {/* aria-pressed tells screen readers which chip is on */}
-        <div className="chips" role="group" aria-label="Category">
+        <div className="chips" role="group" aria-label="Category" ref={chipsRef}>
           {[null, ...CATEGORIES].map((option) => (
             <button
               key={option ?? 'all'}
@@ -93,18 +136,12 @@ export function Listing() {
         </div>
       </div>
 
-      {/* aria-live announces the new count when a filter changes */}
+      {/* aria-live announces the new count when loading ends or a filter changes */}
       <p className="listing__count" aria-live="polite">
-        {visible.length} {visible.length === 1 ? 'product' : 'products'}
+        {loading ? 'Loading products…' : `${visible.length} ${visible.length === 1 ? 'product' : 'products'}`}
       </p>
 
-      <ul className="listing__grid" role="list">
-        {visible.map((product) => (
-          <li key={product.id}>
-            <ProductCard product={product} onAdd={setPicking} />
-          </li>
-        ))}
-      </ul>
+      {results}
 
       {picking && (
         <VariantPicker
@@ -117,5 +154,23 @@ export function Listing() {
 
       <Toast message={toast} onDone={hideToast} />
     </div>
+  )
+}
+
+// Grey placeholder cards in the shape of the real ones, so nothing jumps when they load.
+// Hidden from screen readers: the "Loading products…" line above speaks for them.
+function SkeletonGrid() {
+  return (
+    <ul className="listing__grid" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, index) => (
+        <li key={index} className="skeleton">
+          <div className="skeleton__block skeleton__image" />
+          <div className="skeleton__block skeleton__line skeleton__line--short" />
+          <div className="skeleton__block skeleton__line" />
+          <div className="skeleton__block skeleton__line skeleton__line--price" />
+          <div className="skeleton__block skeleton__button" />
+        </li>
+      ))}
+    </ul>
   )
 }
