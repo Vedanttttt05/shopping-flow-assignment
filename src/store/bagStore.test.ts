@@ -20,7 +20,7 @@ const LACES = 'soledrop-flat-laces' // ₹199 (MRP ₹299)
 const bag = () => useBagStore.getState()
 
 beforeEach(() => {
-  useBagStore.setState({ items: [], appliedCouponCode: null })
+  useBagStore.setState({ items: [], appliedCouponCode: null, couponMessage: null })
   // Coupons depend on today's date, so every test runs on a fixed "today"
   vi.setSystemTime(new Date('2026-12-19T12:00:00+05:30'))
 })
@@ -158,14 +158,80 @@ describe('coupons', () => {
   })
 })
 
+describe('auto-removing a coupon the bag no longer qualifies for', () => {
+  // SAVE200 needs ₹1,999; two pairs of Canvas Hi make ₹2,998
+  function bagWithSave200() {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().setQty(CANVAS_HI, 'UK 8', 2)
+    bag().applyCoupon('SAVE200')
+  }
+
+  it('removes the coupon when a quantity drop takes the bag below the minimum', () => {
+    bagWithSave200()
+    bag().setQty(CANVAS_HI, 'UK 8', 1) // ₹1,499
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBe('SAVE200 was removed: add ₹500 more to unlock')
+    expect(selectTotals(bag()).couponDiscount).toBe(0)
+  })
+
+  it('removes the coupon when a line is removed', () => {
+    bag().add(CANVAS_HI, 'UK 8')
+    bag().add(CANVAS_HI, 'UK 9')
+    bag().applyCoupon('SAVE200')
+    bag().remove(CANVAS_HI, 'UK 9')
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBe('SAVE200 was removed: add ₹500 more to unlock')
+  })
+
+  it('keeps a coupon that still qualifies, with no message', () => {
+    bagWithSave200()
+    bag().add(LACES, 'Black')
+    bag().changeVariant(CANVAS_HI, 'UK 8', 'UK 9')
+    expect(bag().appliedCouponCode).toBe('SAVE200')
+    expect(bag().couponMessage).toBeNull()
+  })
+
+  it('removes a coupon that expired after it was applied', () => {
+    bagWithSave200()
+    vi.setSystemTime(new Date('2027-07-01T10:00:00+05:30')) // SAVE200 ended on 30 Jun 2027
+    bag().add(LACES, 'Black')
+    expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBe('SAVE200 was removed: expired on 30 Jun')
+  })
+
+  it('clears the message when dismissed or when a coupon is applied', () => {
+    bagWithSave200()
+    bag().setQty(CANVAS_HI, 'UK 8', 1)
+    expect(bag().couponMessage).not.toBeNull()
+    bag().clearCouponMessage()
+    expect(bag().couponMessage).toBeNull()
+
+    bag().setQty(CANVAS_HI, 'UK 8', 2)
+    bag().applyCoupon('SAVE200')
+    bag().setQty(CANVAS_HI, 'UK 8', 1)
+    expect(bag().couponMessage).not.toBeNull()
+    bag().applyCoupon('DROP15')
+    expect(bag().couponMessage).toBeNull()
+  })
+
+  it('does not save the message to localStorage', () => {
+    bagWithSave200()
+    bag().setQty(CANVAS_HI, 'UK 8', 1)
+    expect(bag().couponMessage).not.toBeNull()
+    const saved = JSON.parse(localStorage.getItem('soledrop-bag') ?? '{}')
+    expect(saved.state).not.toHaveProperty('couponMessage')
+  })
+})
+
 describe('clear', () => {
-  it('empties the bag and drops the coupon', () => {
+  it('empties the bag and drops the coupon without a message', () => {
     bag().add(CANVAS_HI, 'UK 8')
     bag().setQty(CANVAS_HI, 'UK 8', 2)
     bag().applyCoupon('SAVE200')
     bag().clear()
     expect(bag().items).toEqual([])
     expect(bag().appliedCouponCode).toBeNull()
+    expect(bag().couponMessage).toBeNull()
   })
 })
 

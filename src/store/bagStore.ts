@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 import { coupons, findProduct } from '../data'
 import type { Coupon } from '../data/types'
-import { findCouponByCode } from '../lib/coupons'
+import { checkCoupon, findCouponByCode } from '../lib/coupons'
 import { getTotals, type PricedItem, type Totals } from '../lib/pricing'
 
 export const MIN_QTY = 1
@@ -21,12 +21,15 @@ export type BagItem = {
 export type BagState = {
   items: BagItem[]
   appliedCouponCode: string | null
+  // Set when a bag change removes the coupon, for the UI to show; not saved
+  couponMessage: string | null
   add: (productId: string, variant: string) => void
   remove: (productId: string, variant: string) => void
   setQty: (productId: string, variant: string, qty: number) => void
   changeVariant: (productId: string, fromVariant: string, toVariant: string) => void
   applyCoupon: (code: string) => string | null // returns an error message, or null on success
   removeCoupon: () => void
+  clearCouponMessage: () => void
   clear: () => void
 }
 
@@ -43,6 +46,11 @@ function clampQty(qty: number): number {
 function isInStock(productId: string, variant: string): boolean {
   const product = findProduct(productId)
   return product?.variants.some((v) => v.label === variant && v.inStock) ?? false
+}
+
+// "Add ₹500 more" -> "add ₹500 more", to fit in the middle of a sentence
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1)
 }
 
 function findCoupon(code: string | null): Coupon | null {
@@ -66,14 +74,31 @@ export const useBagStore = create<BagState>()(
   persist(
     (set, get) => {
       // Every action that changes the items goes through here,
-      // so rules about the whole bag live in one place
+      // so rules about the whole bag live in one place.
+      // Rule: if the new bag no longer qualifies for the applied coupon,
+      // remove the coupon and leave a message saying why.
       function setItems(items: BagItem[]) {
+        const coupon = findCoupon(get().appliedCouponCode)
+        if (coupon) {
+          const { subtotal } = getTotals(toPricedItems(items), null)
+          const check = checkCoupon(coupon, subtotal, new Date())
+          if (!check.valid) {
+            set({
+              items,
+              appliedCouponCode: null,
+              // "Add ₹500 more to unlock" -> "SAVE200 was removed: add ₹500 more to unlock"
+              couponMessage: `${coupon.code} was removed: ${lowerFirst(check.reason)}`,
+            })
+            return
+          }
+        }
         set({ items })
       }
 
       return {
         items: [],
         appliedCouponCode: null,
+        couponMessage: null,
 
         // Adds one. If this product + variant is already in the bag, its quantity goes up instead.
         add: (productId, variant) => {
@@ -124,14 +149,18 @@ export const useBagStore = create<BagState>()(
           const { subtotal } = selectTotals(get())
           const result = findCouponByCode(code, subtotal, new Date())
           if (result.error !== null) return result.error
-          set({ appliedCouponCode: result.coupon.code })
+          set({ appliedCouponCode: result.coupon.code, couponMessage: null })
           return null
         },
 
-        removeCoupon: () => set({ appliedCouponCode: null }),
+        removeCoupon: () => set({ appliedCouponCode: null, couponMessage: null }),
 
-        // Empties the bag, e.g. after an order is placed
-        clear: () => set({ items: [], appliedCouponCode: null }),
+        // For the UI to dismiss the message once shown
+        clearCouponMessage: () => set({ couponMessage: null }),
+
+        // Empties the bag, e.g. after an order is placed. Goes around setItems
+        // on purpose: emptying the bag after an order isn't worth a coupon warning.
+        clear: () => set({ items: [], appliedCouponCode: null, couponMessage: null }),
       }
     },
     {
