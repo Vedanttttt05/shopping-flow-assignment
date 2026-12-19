@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Bag } from './pages/Bag'
@@ -7,9 +8,20 @@ import { Coupons } from './pages/Coupons'
 import { Listing } from './pages/Listing'
 import { Success } from './pages/Success'
 
+// The router keeps the scroll position between pages, so opening the bag from
+// halfway down the listing would land halfway down the bag. Start each page at the top.
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 function App() {
   return (
     <>
+      <ScrollToTop />
       <Header />
       <main className="container">
         <Routes>
