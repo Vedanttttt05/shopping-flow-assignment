@@ -179,6 +179,99 @@ main {
   }
 }
 
+/* =========================================================
+   Buttons (also used on links that look like buttons)
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 44px; /* comfortable tap target */
+  padding: 0 var(--space-24);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn--dark {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.btn--accent {
+  background: var(--color-accent);
+  color: var(--color-text); /* black on orange: 6.06:1 */
+}
+
+.btn--outline {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* Hover only on devices with a real pointer, so it doesn't stick after a tap */
+@media (hover: hover) {
+  .btn--dark:hover:not(:disabled) {
+    background: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  .btn--accent:hover:not(:disabled) {
+    background: var(--color-text);
+    color: var(--color-surface);
+  }
+
+  .btn--outline:hover:not(:disabled) {
+    border-color: var(--color-text);
+  }
+}
+
+/* Round icon-only button; always given an aria-label */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--color-bg);
+  }
+}
+
+/* While a modal is open, the page behind it shouldn't scroll */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Hides text visually but keeps it for screen readers */
 .visually-hidden {
   position: absolute;

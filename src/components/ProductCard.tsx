@@ -5,9 +5,10 @@ import './ProductCard.css'
 
 type Props = {
   product: Product
+  onAdd: (product: Product) => void // opens the size/colour picker
 }
 
-export function ProductCard({ product }: Props) {
+export function ProductCard({ product, onAdd }: Props) {
   const discount = getDiscountPercent(product.price, product.mrp)
 
   return (
@@ -39,6 +40,14 @@ export function ProductCard({ product }: Props) {
           )}
         </p>
       </div>
+
+      <button type="button" className="btn btn--dark card__add" onClick={() => onAdd(product)}>
+        Add to bag
+        {/* Screen readers hear which product, since every card has this button */}
+        <span className="visually-hidden">
+          : {product.brand} {product.name}
+        </span>
+      </button>
     </article>
   )
 }

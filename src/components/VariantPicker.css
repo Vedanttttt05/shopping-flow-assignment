@@ -1,0 +1,153 @@
+/* Phones: a sheet pinned to the bottom of the screen */
+.picker {
+  width: 100%;
+  max-width: 100%; /* the browser's default leaves a gap at the sides */
+  max-height: 85dvh;
+  margin: auto 0 0; /* auto top margin pushes the sheet to the bottom */
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.picker[open] {
+  animation: sheet-up var(--duration-base) var(--ease);
+}
+
+.picker::backdrop {
+  background: rgb(17 17 17 / 0.5); /* a plain dim, no blur */
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Wider screens: a centred box */
+@media (min-width: 768px) {
+  .picker {
+    width: min(440px, 100% - 64px);
+    margin: auto;
+    border-radius: var(--radius-card);
+  }
+
+  .picker[open] {
+    animation-name: pop-in;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.picker__content {
+  display: grid;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .picker__content {
+    padding: var(--space-24);
+  }
+}
+
+.picker__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.picker__brand {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.picker__name {
+  font-size: var(--text-xl);
+}
+
+.picker__price {
+  margin-top: var(--space-4);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.picker__options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker__legend {
+  margin-bottom: var(--space-12);
+  padding: 0; /* browsers indent a legend slightly by default */
+  font-weight: 600;
+}
+
+.picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+/* ---------- One option: a hidden radio with a pill drawn after it ---------- */
+.option {
+  position: relative;
+}
+
+/* The radio stays in the page (so it can be focused and clicked) but is invisible,
+   stretched over the pill so a tap anywhere on the pill selects it */
+.option__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option__input:disabled {
+  cursor: not-allowed;
+}
+
+.option__label {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.option__input:checked + .option__label {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.option__input:focus-visible + .option__label {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.option__input:disabled + .option__label {
+  background: var(--color-bg);
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+@media (hover: hover) {
+  .option__input:enabled:not(:checked):hover + .option__label {
+    border-color: var(--color-text);
+  }
+}

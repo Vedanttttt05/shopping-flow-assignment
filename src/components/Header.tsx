@@ -17,8 +17,10 @@ export function Header() {
         {/* The icon is decorative, so the link gets a text label for screen readers */}
         <Link to="/bag" className="header__bag" aria-label={`Bag, ${itemCount} ${itemLabel}`}>
           <BagIcon />
+          {/* The key changes with the count, so React re-creates the badge
+              and its short "pop" animation plays on every add */}
           {itemCount > 0 && (
-            <span className="header__count" aria-hidden="true">
+            <span key={itemCount} className="header__count" aria-hidden="true">
               {itemCount}
             </span>
           )}

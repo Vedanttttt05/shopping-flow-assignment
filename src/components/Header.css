@@ -48,4 +48,11 @@
   font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1;
+  animation: badge-pop var(--duration-base) var(--ease);
+}
+
+@keyframes badge-pop {
+  50% {
+    transform: scale(1.35);
+  }
 }

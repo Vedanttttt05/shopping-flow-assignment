@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ProductCard } from '../components/ProductCard'
+import { Toast } from '../components/Toast'
+import { VariantPicker } from '../components/VariantPicker'
 import { products } from '../data'
-import type { Category } from '../data/types'
+import type { Category, Product } from '../data/types'
 import { CATEGORIES, SHOE_SIZES, filterProducts, sortProducts, type SortOption } from '../lib/catalogue'
 import { formatINR } from '../lib/format'
 import { FREE_DELIVERY_THRESHOLD } from '../lib/pricing'
+import { useBagStore } from '../store/bagStore'
 import './Listing.css'
 
 const SORT_LABELS: Record<SortOption, string> = {
@@ -18,9 +21,23 @@ export function Listing() {
   const [category, setCategory] = useState<Category | null>(null) // null = All
   const [size, setSize] = useState<string | null>(null) // null = any size
   const [sort, setSort] = useState<SortOption>('featured')
+  const [picking, setPicking] = useState<Product | null>(null) // the product whose picker is open
+  const [toast, setToast] = useState<string | null>(null)
+  const add = useBagStore((state) => state.add)
+
+  // useCallback keeps the same function between renders, so the toast's timer isn't restarted
+  const hideToast = useCallback(() => setToast(null), [])
 
   // Worked out on every render: 18 products is far too few to need caching
   const visible = sortProducts(filterProducts(products, { category, size }), sort)
+
+  function addToBag(product: Product, variant: string) {
+    add(product.id, variant)
+    // The store says if that line was already at the limit of 10
+    const { limitMessage, clearLimitMessage } = useBagStore.getState()
+    setToast(limitMessage ?? 'Added to bag')
+    clearLimitMessage()
+  }
 
   return (
     <div className="listing">
@@ -84,10 +101,21 @@ export function Listing() {
       <ul className="listing__grid" role="list">
         {visible.map((product) => (
           <li key={product.id}>
-            <ProductCard product={product} />
+            <ProductCard product={product} onAdd={setPicking} />
           </li>
         ))}
       </ul>
+
+      {picking && (
+        <VariantPicker
+          product={picking}
+          confirmLabel="Add to bag"
+          onConfirm={(variant) => addToBag(picking, variant)}
+          onClose={() => setPicking(null)}
+        />
+      )}
+
+      <Toast message={toast} onDone={hideToast} />
     </div>
   )
 }

@@ -74,3 +74,8 @@
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
+
+.card__add {
+  width: 100%;
+  padding-inline: var(--space-12); /* fits "Add to bag" in a 2-column card at 360px */
+}
