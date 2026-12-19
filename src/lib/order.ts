@@ -16,6 +16,7 @@ export type Order = {
 }
 
 export type OrderItem = {
+  productId: string
   name: string
   brand: string
   variant: string
@@ -66,6 +67,7 @@ type OrderInput = {
 
 export function createOrder({ lines, amount, paymentLabel, cashOnDelivery, address, now, random }: OrderInput): Order {
   const items = lines.map(({ item, product }) => ({
+    productId: product.id,
     name: product.name,
     brand: product.brand,
     variant: item.variant,

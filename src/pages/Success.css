@@ -1,0 +1,157 @@
+/* One calm column: phones use the full width, wider screens keep it readable */
+.success {
+  display: grid;
+  gap: var(--space-16);
+  max-width: 640px;
+  margin: 0 auto;
+  padding-block: var(--space-32) var(--space-48);
+}
+
+/* ---------- Head: the tick, the heading and one line under it ---------- */
+.success__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+  text-align: center;
+}
+
+.success-mark {
+  width: 64px;
+  height: 64px;
+}
+
+.success-mark__circle {
+  fill: var(--color-success);
+}
+
+.success-mark__check {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.success__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+
+/* Focused by script only, so no ring around a heading nobody tabbed to */
+.success__title:focus {
+  outline: none;
+}
+
+.success__lede {
+  max-width: 40ch;
+  color: var(--color-muted);
+}
+
+/* ---------- Panels ---------- */
+.success-panel {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.success-panel__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+
+/* Label on the left, value on the right */
+.success-details {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.success-details__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.success-details dt {
+  color: var(--color-muted);
+}
+
+.success-details dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Letters and digits a shopper may read out to support, so give them room */
+.success-details__id {
+  letter-spacing: 0.04em;
+}
+
+.success-address {
+  display: grid;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.success-address__name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ---------- Items ---------- */
+.success-items {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+
+.success-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.success-item__image {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.success-item__text {
+  display: grid;
+}
+
+.success-item__name {
+  font-weight: 600;
+}
+
+.success-item__meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.success-item__price {
+  font-weight: 600;
+}
+
+/* ---------- Continue shopping: full width on phones, its own size on wider screens ---------- */
+.success__cta {
+  margin-top: var(--space-8);
+}
+
+@media (min-width: 600px) {
+  .success__cta {
+    justify-self: center;
+  }
+
+  .success-panel {
+    padding: var(--space-24);
+  }
+}

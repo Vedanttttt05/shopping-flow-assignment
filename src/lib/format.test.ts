@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatINR, formatShortDate } from './format'
+import { formatDate, formatDateTime, formatDay, formatINR, formatShortDate } from './format'
 
 describe('formatINR', () => {
   it('adds the rupee sign and a thousands separator', () => {
@@ -36,5 +36,21 @@ describe('formatDate', () => {
   it('uses India time across the new year', () => {
     // 7 pm UTC on 31 Dec 2026 is already 1 Jan 2027 in India
     expect(formatDate('2026-12-31T19:00:00Z')).toBe('1 Jan 2027')
+  })
+})
+
+describe('formatDateTime', () => {
+  it('shows the date and a 12-hour time in India', () => {
+    expect(formatDateTime('2026-12-19T08:35:00Z')).toBe('19 Dec 2026, 2:05 pm')
+  })
+
+  it('moves to the next day in India after 6:30 pm UTC', () => {
+    expect(formatDateTime('2026-12-19T18:40:00Z')).toBe('20 Dec 2026, 12:10 am')
+  })
+})
+
+describe('formatDay', () => {
+  it('adds the weekday', () => {
+    expect(formatDay('2026-12-22T14:05:00+05:30')).toBe('Tue, 22 Dec')
   })
 })

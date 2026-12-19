@@ -36,3 +36,29 @@ const dateFormatter = new Intl.DateTimeFormat('en-IN', {
 export function formatDate(isoDate: string): string {
   return dateFormatter.format(new Date(isoDate))
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Asia/Kolkata',
+})
+
+// When an order was placed: "2026-12-19T08:35:00Z" -> "19 Dec 2026, 2:05 pm"
+export function formatDateTime(isoDate: string): string {
+  return dateTimeFormatter.format(new Date(isoDate))
+}
+
+const dayFormatter = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Asia/Kolkata',
+})
+
+// A delivery day, with the weekday so it's easy to picture: "Tue, 22 Dec"
+export function formatDay(isoDate: string): string {
+  return dayFormatter.format(new Date(isoDate))
+}
