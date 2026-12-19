@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
+import { selectItemCount, useBagStore } from '../store/bagStore'
 import './Header.css'
 
 export function Header() {
-  // Temporary: replaced by the live count from the bag store in Step 4
-  const itemCount: number = 0
+  // Re-renders only when the count changes
+  const itemCount = useBagStore(selectItemCount)
   const itemLabel = itemCount === 1 ? 'item' : 'items'
 
   return (

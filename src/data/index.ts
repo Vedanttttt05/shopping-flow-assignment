@@ -6,3 +6,7 @@ import type { Coupon, Product } from './types'
 // so we state once, here, that each file matches its type.
 export const products = productsJson as Product[]
 export const coupons = couponsJson as Coupon[]
+
+export function findProduct(id: string): Product | undefined {
+  return products.find((product) => product.id === id)
+}
